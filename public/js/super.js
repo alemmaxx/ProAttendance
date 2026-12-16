@@ -406,7 +406,7 @@ async function viewAgents() {
   catch (e) { $('#view').innerHTML = `<div class="empty">${esc(authErr(e))}</div>`; return; }
   if (!S.companies.length) { try { await loadCompanies(); } catch {} }
   if (!S.payments.length) { try { await loadPayments(); } catch {} }
-  const base = location.origin + '/landing.html?ref=';
+  const base = location.origin + '/iklan/?ref=';
   $('#view').innerHTML = `
   <div class="card">
     <h3>${L('Tambah Agen', 'Add Agent')}</h3>
@@ -440,7 +440,7 @@ async function viewAgents() {
 // ---------- Kit promosi ----------
 async function viewKit() {
   const p = (await getDoc(doc(db, 'config', 'plans')).catch(() => null))?.data() || {};
-  const link = location.origin + '/landing.html';
+  const link = location.origin + '/iklan/';
   const td = p.trialDays ?? 14;
   const texts = [
     [L('TikTok / Reels (kapsyen)', 'TikTok / Reels (caption)'), `Masih guna buku log / kad punch untuk kehadiran pekerja? 😩
@@ -473,6 +473,6 @@ Daftar: ${link}`],
   ];
   $('#view').innerHTML = texts.map(([t, x], i) => `<div class="card"><div class="card-head"><h3>${t}</h3><button class="btn btn-sm btn-soft" data-kc="${i}">${L('Salin', 'Copy')}</button></div>
     <pre style="white-space:pre-wrap;font-family:inherit;margin:0;background:var(--card2);padding:.8rem;border-radius:10px;border:1px solid var(--line)">${esc(x)}</pre></div>`).join('')
-    + `<div class="card small"><b>${L('Pautan landing page', 'Landing page link')}:</b> <a href="${link}" target="_blank">${link}</a></div>`;
+    + `<div class="card small"><b>${L('Link iklan', 'Ad link')}:</b> <a href="${link}" target="_blank">${link}</a></div>`;
   $$('[data-kc]').forEach(b => b.onclick = () => copyText(texts[Number(b.dataset.kc)][1]));
 }

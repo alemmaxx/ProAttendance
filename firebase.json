@@ -29,6 +29,10 @@
     ],
     "rewrites": [
       {
+        "source": "/iklan",
+        "destination": "/iklan/index.html"
+      },
+      {
         "source": "/worker",
         "destination": "/worker.html"
       },

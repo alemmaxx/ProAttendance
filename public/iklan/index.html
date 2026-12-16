@@ -1,0 +1,312 @@
+<!doctype html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>ProAttendance — Kehadiran, Cuti & Gaji Pekerja</title>
+<meta name="description" content="Pekerja punch guna telefon. Cuti, OT, tuntutan & gaji siap dikira. Cuba percuma.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://proattendancemy.web.app/iklan/">
+<meta property="og:title" content="ProAttendance — Kehadiran, Cuti & Gaji Pekerja">
+<meta property="og:description" content="Pekerja punch guna telefon. Cuti, OT, tuntutan & gaji siap dikira. Cuba percuma.">
+<meta property="og:image" content="https://proattendancemy.web.app/iklan/og.png">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#111827">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f6f4ee;--ink:#111827;--sub:#5b6472;--gold:#d9b44a;--gold2:#ecd085;--card:#fff;--line:#e5e1d6;--dark:#0b111c;--ok:#2f9e6b;--f:"Bricolage Grotesque",system-ui,sans-serif}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.55 var(--f)}
+a{color:inherit}
+.wrap{max-width:1000px;margin:0 auto;padding:0 20px}
+header{position:sticky;top:0;z-index:9;background:rgba(246,244,238,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+header .wrap{display:flex;align-items:center;justify-content:space-between;height:64px;gap:10px}
+.brand{display:flex;align-items:center;gap:9px;font-weight:800;font-size:19px;text-decoration:none}.brand img{width:34px;height:34px}
+.hr{display:flex;gap:8px;align-items:center}
+.lang{display:flex;border:1px solid var(--line);border-radius:99px;overflow:hidden;background:#fff}
+.lang button{border:0;background:none;font:700 13px var(--f);padding:7px 12px;color:var(--sub);cursor:pointer}.lang button.on{background:var(--ink);color:#fff}
+.login{font:700 14px var(--f);text-decoration:none;color:var(--sub)}
+/* hero */
+.hero{padding:44px 0 26px;display:grid;grid-template-columns:1.1fr .9fr;gap:28px;align-items:center}
+.kick{display:inline-block;background:#fff;border:1px solid var(--line);color:#a8862a;font:800 12px var(--f);letter-spacing:.14em;padding:6px 12px;border-radius:99px;text-transform:uppercase}
+h1{font-size:clamp(36px,7vw,58px);line-height:1.03;margin:14px 0 12px;letter-spacing:-.02em}h1 em{font-style:normal;color:#b8901f}
+.lead{font-size:18px;color:var(--sub);margin:0 0 22px}
+.cta{display:flex;gap:10px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:54px;padding:0 22px;border-radius:16px;font:800 16px var(--f);text-decoration:none;border:0;cursor:pointer}
+.btn.gold{background:linear-gradient(#ecd085,#d9b44a);color:#1a1405;box-shadow:0 5px 0 #8a6d1e}
+.btn.dark{background:var(--ink);color:#fff;box-shadow:0 5px 0 #000}
+.btn.wa{background:#25d366;color:#06291a;box-shadow:0 5px 0 #138a43}
+.btn:active{transform:translateY(3px)}
+.note{font-size:13px;color:var(--sub);margin-top:12px}
+/* phone mockup */
+.phone{justify-self:center;width:min(280px,72vw);aspect-ratio:9/18;border-radius:40px;background:#05070b;padding:10px;box-shadow:0 30px 60px rgba(17,24,39,.28),0 0 0 2px #1f2633}
+.scr{position:relative;width:100%;height:100%;border-radius:31px;overflow:hidden;background:#0f1522;color:#e8ecf3;font-size:11px;padding:14px 12px;display:flex;flex-direction:column;gap:9px}
+.scr .top{display:flex;align-items:center;gap:7px}.scr .top .lg{width:26px;height:26px;border-radius:8px;background:#fff;display:grid;place-items:center;color:#111827;font-weight:800;font-size:11px}
+.scr .top b{font-size:12px}.scr .top .bell{margin-left:auto;position:relative;width:24px;height:24px;border-radius:8px;background:#1b2333;display:grid;place-items:center}.scr .top .bell i{position:absolute;top:-3px;right:-3px;background:#e5484d;color:#fff;font:800 8px var(--f);border-radius:9px;padding:1px 4px;font-style:normal}
+.scr .clock{text-align:center;margin-top:4px}.scr .clock b{display:block;font-size:34px;letter-spacing:-.02em}.scr .clock span{color:#9aa4b5}
+.scr .big{margin:4px auto 0;width:128px;height:128px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ecd085,#b8901f);display:grid;place-items:center;color:#1a1405;font:800 15px var(--f);text-align:center;box-shadow:0 0 0 8px rgba(217,180,74,.15),0 10px 24px rgba(0,0,0,.4)}
+.scr .loc{background:#1b2333;border-radius:12px;padding:8px 10px;display:flex;gap:6px;align-items:center}.scr .loc b{color:#ecd085}
+.scr .rowc{display:grid;grid-template-columns:1fr 1fr;gap:7px}.scr .mini{background:#1b2333;border-radius:12px;padding:8px}.scr .mini b{display:block;font-size:15px}.scr .mini span{color:#9aa4b5}
+.scr .tabs{margin-top:auto;display:flex;justify-content:space-around;border-top:1px solid #222b3b;padding-top:8px;color:#9aa4b5}.scr .tabs .on{color:#ecd085;font-weight:700}
+.scr.light{background:#f7f6f2;color:#111827}.scr.light .mini,.scr.light .loc{background:#fff;border:1px solid #e5e1d6}.scr.light .mini span{color:#5b6472}
+.scr .slip{background:#fff;color:#111;border-radius:10px;padding:9px;font-size:10px}.scr .slip .r{display:flex;justify-content:space-between;border-bottom:1px dashed #ddd;padding:3px 0}.scr .slip .t{font-weight:800;font-size:12px;border:0}
+.scr .pill{display:inline-block;border-radius:99px;padding:2px 8px;font:800 9px var(--f)}.ok{background:rgba(47,158,107,.18);color:#2f9e6b}.wt{background:rgba(245,158,11,.18);color:#b7791f}
+.shots{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}.shots figure{margin:0;text-align:center}.phone.sm{width:100%;max-width:230px;margin:0 auto;border-radius:32px;padding:8px}.phone.sm .scr{border-radius:25px}
+.shots figcaption{margin-top:12px}.shots b{display:block;font-size:18px}.shots span{color:var(--sub);font-size:14px}
+@media(max-width:760px){.shots{grid-template-columns:repeat(3,74%);overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:8px}.shots figure{scroll-snap-align:center}}
+/* sections */
+section{padding:34px 0}
+.sec-k{color:#a8862a;font:800 12px var(--f);letter-spacing:.14em;text-transform:uppercase}
+h2{font-size:clamp(26px,4.5vw,36px);margin:6px 0 18px;letter-spacing:-.01em}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:18px;box-shadow:0 8px 20px rgba(17,24,39,.05)}
+.card .em{font-size:32px}.card h3{margin:8px 0 4px;font-size:18px}.card p{margin:4px 0 0;color:var(--sub);font-size:14px}
+.hl{background:var(--dark);color:#eef1f6;border-radius:28px;padding:28px 20px;margin:8px 0;background-image:radial-gradient(90% 80% at 90% 0%,#3a3013,transparent 60%)}
+.hl h2{margin-bottom:6px}.hl .hp{color:#b9c1cf;margin:0 0 18px}
+.flow{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.flow li{position:relative;background:#141c2b;border:1px solid #273247;border-radius:20px;padding:16px 14px;text-align:center}
+.flow li .e{font-size:32px;display:block}.flow li b{display:block;font-size:17px;margin-top:6px}.flow li span{color:#9aa4b5;font-size:13px}
+.flow li:not(:last-child)::after{content:"→";position:absolute;right:-12px;top:50%;transform:translateY(-50%);color:var(--gold2);font-weight:800;z-index:1}
+@media(max-width:760px){.flow{grid-template-columns:1fr}.flow li{display:grid;grid-template-columns:48px 1fr;text-align:left;align-items:center;column-gap:10px}.flow li .e{grid-row:span 2}.flow li b{margin:0}
+ .flow li:not(:last-child)::after{content:"↓";right:auto;left:50%;top:auto;bottom:-15px;transform:translateX(-50%)}}
+.why{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.why .card{text-align:center}
+.price{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;align-items:stretch}
+.price .card{display:flex;flex-direction:column}.price .amt{font-size:34px;font-weight:800;margin:6px 0}.price .amt small{font-size:14px;color:var(--sub);font-weight:400}
+.price ul{list-style:none;padding:0;margin:8px 0 14px;font-size:14px;color:var(--sub);flex:1}.price li{margin:5px 0}.price li::before{content:"✓  ";color:var(--ok);font-weight:800}
+.price .best{background:var(--dark);color:#eef1f6;border-color:#273247}.price .best .amt small,.price .best li{color:#b9c1cf}.price .save{align-self:flex-start;background:var(--gold2);color:#1a1405;font:800 12px var(--f);border-radius:99px;padding:3px 10px}
+.steps{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(3,1fr);gap:14px;counter-reset:s}
+.steps li{counter-increment:s;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:18px}
+.steps li::before{content:counter(s);display:grid;place-items:center;width:38px;height:38px;border-radius:19px;background:var(--ink);color:#fff;font-weight:800;margin-bottom:8px}
+.steps b{display:block;font-size:18px}.steps span{color:var(--sub);font-size:14px}
+.faq details{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin-bottom:10px}.faq summary{font-weight:800;cursor:pointer}.faq p{margin:8px 0 0;color:var(--sub)}
+.final{background:var(--dark);color:#eef1f6;border-radius:28px;padding:34px 22px;text-align:center;margin:10px 0 30px;background-image:radial-gradient(90% 80% at 85% 0%,#3a3013,transparent 60%)}
+.final h2{margin-top:0}.final p{color:#b9c1cf;margin:0 0 18px}.final .cta{justify-content:center}
+footer{text-align:center;color:var(--sub);font-size:13px;padding:0 0 30px}footer a{color:var(--sub)}
+.wa-float{position:fixed;right:16px;bottom:16px;z-index:20;background:#25d366;color:#06291a;font:800 15px var(--f);text-decoration:none;border-radius:99px;padding:12px 18px;box-shadow:0 8px 20px rgba(0,0,0,.2)}
+@media(max-width:760px){.hero{grid-template-columns:1fr;padding-top:26px}.grid{grid-template-columns:1fr 1fr}.why,.price,.steps{grid-template-columns:1fr}.login{display:none}}
+.rv{opacity:0;transform:translateY(16px);transition:.6s}.rv.in{opacity:1;transform:none}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <a class="brand" href="/iklan/"><img src="/icon.svg" alt=""> ProAttendance</a>
+  <div class="hr"><a class="login" href="/" data-t="login"></a><div class="lang"><button type="button" data-l="ms">BM</button><button type="button" data-l="en">EN</button></div></div>
+</div></header>
+
+<main class="wrap">
+  <div class="hero">
+    <div class="rv">
+      <span class="kick" data-t="kick"></span>
+      <h1 data-h="h1"></h1>
+      <p class="lead" data-t="lead"></p>
+      <div class="cta"><a class="btn gold" data-reg data-t="try"></a><a class="btn wa hide-wa" data-wa target="_blank" rel="noopener">WhatsApp</a></div>
+      <p class="note" data-t="note"></p>
+    </div>
+    <div class="phone rv"><div class="scr">
+      <div class="top"><span class="lg">A</span><b data-t="mCo"></b><span class="bell">🔔<i>2</i></span></div>
+      <div class="clock"><b>08:57</b><span data-t="mDate"></span></div>
+      <div class="big" data-h="mStart"></div>
+      <div class="loc">📍 <span data-t="mLoc"></span> <b>HQ</b></div>
+      <div class="rowc"><div class="mini"><b>21</b><span data-t="mPresent"></span></div><div class="mini"><b>8</b><span data-t="mLeave"></span></div></div>
+      <div class="tabs"><span class="on" data-t="tHome"></span><span data-t="tCal"></span><span data-t="tReq"></span><span data-t="tMe"></span></div>
+    </div></div>
+  </div>
+
+  <section class="rv"><div class="hl">
+    <div class="sec-k" style="color:var(--gold2)" data-t="hk"></div>
+    <h2 data-t="hh"></h2><p class="hp" data-t="hp"></p>
+    <ol class="flow">
+      <li><span class="e">📱</span><b data-t="f1"></b><span data-t="f1s"></span></li>
+      <li><span class="e">✅</span><b data-t="f2"></b><span data-t="f2s"></span></li>
+      <li><span class="e">🧮</span><b data-t="f3"></b><span data-t="f3s"></span></li>
+      <li><span class="e">💸</span><b data-t="f4"></b><span data-t="f4s"></span></li>
+    </ol>
+  </div></section>
+
+  <section class="rv">
+    <div class="sec-k" data-t="k1"></div><h2 data-t="h2a"></h2>
+    <div class="shots">
+      <figure><div class="phone sm"><div class="scr">
+        <div class="top"><span class="lg">A</span><b data-t="mCal"></b></div>
+        <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:3px;font-size:9px;text-align:center">
+          <script>document.write(Array.from({length:28},(_,i)=>`<div style="background:${[5,6,12,13,19,20,26,27].includes(i)?'#1b2333':i===9?'rgba(245,158,11,.25)':i===16?'rgba(59,130,246,.25)':'rgba(47,158,107,.22)'};border-radius:6px;padding:4px 0">${i+1}</div>`).join(''))</script>
+        </div>
+        <div class="loc">🟢 <span data-t="mIn"></span> <b>08:52</b></div>
+        <div class="loc">🔴 <span data-t="mOut"></span> <b>17:31</b></div>
+        <div class="loc">⏱ OT <b>1j 30m</b> <span class="pill ok" data-t="mOk"></span></div>
+      </div></div><figcaption><b data-t="s1"></b><span data-t="s1s"></span></figcaption></figure>
+      <figure><div class="phone sm"><div class="scr light">
+        <div class="top"><span class="lg" style="background:#111827;color:#ecd085">A</span><b data-t="mClaim"></b></div>
+        <div class="loc">🚗 HQ → Cyberjaya → HQ <b style="color:#111827;margin-left:auto">64 km</b></div>
+        <div class="loc">🧾 <span data-t="mRec"></span> <b style="color:#111827;margin-left:auto">RM 45.00</b></div>
+        <div class="mini"><span data-t="mTot"></span><b>RM 96.20</b></div>
+        <div class="loc"><span class="pill wt" data-t="mChk"></span><span class="pill ok" data-t="mAppr"></span></div>
+      </div></div><figcaption><b data-t="s2"></b><span data-t="s2s"></span></figcaption></figure>
+      <figure><div class="phone sm"><div class="scr">
+        <div class="top"><span class="lg">A</span><b data-t="mSlip"></b></div>
+        <div class="slip">
+          <div class="r"><span data-t="mBasic"></span><span>3,000.00</span></div>
+          <div class="r"><span data-t="mAllow"></span><span>250.00</span></div>
+          <div class="r"><span>OT</span><span>112.50</span></div>
+          <div class="r"><span data-t="mEpf"></span><span>-370.00</span></div>
+          <div class="r"><span data-t="mSocso"></span><span>-23.15</span></div>
+          <div class="r t"><span data-t="mNet"></span><span>RM 2,969.35</span></div>
+        </div>
+        <div class="loc">✅ <span data-t="mPub"></span></div>
+      </div></div><figcaption><b data-t="s3"></b><span data-t="s3s"></span></figcaption></figure>
+    </div>
+  </section>
+
+  <section class="rv">
+    <div class="sec-k" data-t="k2"></div><h2 data-t="h2b"></h2>
+    <div class="grid" id="feat"></div>
+  </section>
+
+  <section class="rv">
+    <div class="sec-k" data-t="k3"></div><h2 data-t="h2c"></h2>
+    <div class="why">
+      <div class="card"><div class="em">🇲🇾</div><h3 data-t="w1"></h3><p data-t="w1s"></p></div>
+      <div class="card"><div class="em">📲</div><h3 data-t="w2"></h3><p data-t="w2s"></p></div>
+      <div class="card"><div class="em">🔒</div><h3 data-t="w3"></h3><p data-t="w3s"></p></div>
+    </div>
+  </section>
+
+  <section class="rv" id="harga">
+    <div class="sec-k" data-t="k4"></div><h2 data-t="h2d"></h2>
+    <div class="price" id="price"></div>
+  </section>
+
+  <section class="rv">
+    <div class="sec-k" data-t="k5"></div><h2 data-t="h2e"></h2>
+    <ol class="steps"><li><b data-t="st1"></b><span data-t="st1s"></span></li><li><b data-t="st2"></b><span data-t="st2s"></span></li><li><b data-t="st3"></b><span data-t="st3s"></span></li></ol>
+  </section>
+
+  <section class="rv faq">
+    <div class="sec-k">FAQ</div><h2 data-t="h2f"></h2><div id="faq"></div>
+  </section>
+
+  <div class="final rv"><h2 data-t="fh"></h2><p data-t="fp"></p><div class="cta"><a class="btn gold" data-reg data-t="try"></a><a class="btn wa hide-wa" data-wa target="_blank" rel="noopener">WhatsApp</a></div></div>
+</main>
+<footer>© <span id="yr"></span> ProAttendance · <a href="/" data-t="login"></a> · <a href="/privasi.html" data-t="terms"></a></footer>
+<a class="wa-float hide-wa" data-wa target="_blank" rel="noopener">💬 WhatsApp</a>
+
+<script type="module">
+import { db } from '/js/fb.js';
+import { doc, getDoc } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
+
+// Rujukan agen (?ref=KOD) disimpan untuk pendaftaran
+const qs = new URLSearchParams(location.search), ref = qs.get('ref');
+if (ref) { try { localStorage.setItem('pa_ref', ref.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 20)); } catch {} }
+let lang = qs.get('lang') || (() => { try { return localStorage.getItem('pa_lang'); } catch { return null; } })() || ((navigator.language || '').startsWith('ms') ? 'ms' : 'ms');
+let P = {};
+try { const s = await getDoc(doc(db, 'config', 'plans')); P = s.exists() ? s.data() : {}; } catch {}
+const td = P.trialDays ?? 14;
+
+const T = {
+  ms: {
+    login: 'Log masuk', kick: 'Untuk SME Malaysia', h1: 'Kehadiran, cuti & gaji pekerja — <em>siap dari telefon.</em>',
+    lead: 'Pekerja punch guna telefon. Cuti, OT, tuntutan & gaji dikira sendiri. Anda hanya semak & lulus.',
+    try: `Cuba Percuma ${td} Hari`, note: 'Tiada kad kredit. Tiada pemasangan — buka di pelayar & install sebagai app.',
+    mCo: 'Syarikat Anda', mDate: 'Isnin, 1 Dis', mStart: 'MULA<br>KERJA', mLoc: 'Lokasi:', mPresent: 'Hari hadir', mLeave: 'Baki cuti',
+    tHome: 'Utama', tCal: 'Kalendar', tReq: 'Mohon', tMe: 'Profil',
+    hk: 'Cara ia berfungsi', hh: 'Dari punch ke slip gaji — automatik', hp: 'Tiada lagi kad punch, kira jam manual atau Excel berselerak.',
+    f1: 'Punch', f1s: 'GPS, QR atau kiosk', f2: 'Lulus', f2s: 'Cuti, OT, tuntutan', f3: 'Kira', f3s: 'Gaji, KWSP, PERKESO, PCB', f4: 'Bayar', f4s: 'Slip & fail bank',
+    k1: 'Untuk pekerja', h2a: 'Mudah untuk semua pekerja',
+    mCal: 'Kalendar', mIn: 'Masuk', mOut: 'Keluar', mOk: 'Lulus', s1: 'Kalendar sendiri', s1s: 'Masuk, keluar, OT & cuti',
+    mClaim: 'Tuntutan', mRec: 'Resit', mTot: 'Jumlah', mChk: 'Disemak', mAppr: 'Diluluskan', s2: 'Tuntutan perjalanan', s2s: 'Jarak & RM dikira sendiri',
+    mSlip: 'Slip Gaji', mBasic: 'Gaji asas', mAllow: 'Elaun', mEpf: 'KWSP', mSocso: 'PERKESO + SIP', mNet: 'Gaji bersih', mPub: 'Diterbitkan', s3: 'Slip gaji di app', s3s: 'Terus selepas diluluskan',
+    k2: 'Ciri', h2b: 'Semua dalam satu sistem',
+    k3: 'Kenapa ProAttendance', h2c: 'Dibina untuk majikan Malaysia',
+    w1: 'Ikut peraturan Malaysia', w1s: 'Jadual KWSP, PERKESO, SIP, SKBBK & PCB terkini.',
+    w2: 'Tiada perkakasan', w2s: 'Guna telefon pekerja atau satu tablet di pintu.',
+    w3: 'Data selamat', w3s: 'Setiap syarikat berasingan. Pekerja hanya nampak data sendiri.',
+    k4: 'Harga', h2d: 'Harga mudah, semua ciri termasuk', perMonth: '/ bulan', bestV: 'Paling jimat', unlimited: 'Semua ciri', staffNo: 'Pekerja tanpa had', support: 'Sokongan WhatsApp', trialL: `Percubaan ${td} hari percuma`,
+    k5: 'Mula', h2e: 'Mula dalam 3 langkah',
+    st1: 'Daftar syarikat', st1s: 'Isi nama & emel. Siap dalam 2 minit.', st2: 'Tambah pekerja', st2s: 'Satu-satu atau import Excel.', st3: 'Kongsi link', st3s: 'Pekerja log masuk & terus punch.',
+    h2f: 'Soalan lazim',
+    faq: [['Perlu beli mesin punch?', 'Tidak. Pekerja guna telefon sendiri, atau satu tablet sebagai kiosk.'],
+      ['Pekerja tiada data internet?', 'Perlu internet semasa punch. Wi-Fi pejabat pun boleh.'],
+      ['Boleh kira KWSP, PERKESO & PCB?', 'Boleh — ikut jadual rasmi. Fail caruman PERKESO & CP39 boleh dimuat turun.'],
+      ['Pekerja separuh masa?', 'Boleh — dibayar ikut jam kerja sebenar, dengan had jam sehari.'],
+      ['Macam mana bayar langganan?', 'FPX atau kad melalui ToyyibPay, terus dalam sistem.'],
+      ['Data saya selamat?', 'Ya. Setiap syarikat berasingan dan dilindungi log masuk.']],
+    fh: 'Sedia untuk cuba?', fp: `Percuma ${td} hari. Tiada kad kredit.`, terms: 'Terma & Privasi', wa: 'Salam, saya berminat dengan ProAttendance.',
+    feat: [['📍', 'Punch GPS & QR', 'Geofence, swafoto, kod QR & mod kiosk.'], ['🗓️', 'Syif & roster', 'Roster auto, cuti umum, syif malam.'],
+      ['🏖️', 'Cuti & MC', 'Baki automatik, pro-rata, bawa ke hadapan.'], ['⏱️', 'OT automatik', 'Dikira dari punch, admin lulus.'],
+      ['🚗', 'Tuntutan', 'Mileage, resit, kelulusan 2 peringkat.'], ['💰', 'Gaji & slip', 'Semakan draf, lulus, slip terus ke pekerja.'],
+      ['🏛️', 'Caruman & PCB', 'KWSP, PERKESO, SIP, SKBBK, PCB auto, fail CP39.'], ['📊', 'Laporan', 'Excel, PDF setiap pekerja, ringkasan pengurusan.'],
+      ['🔔', 'Notifikasi', 'Pop-up & loceng dalam app.'], ['🗂️', 'Fail HR', 'Dokumen, amaran, aset, pinjaman.'],
+      ['🧑‍🤝‍🧑', 'Separuh masa', 'Bayar ikut jam, had jam sehari.'], ['🏷️', 'Jenama anda', 'Nama & logo syarikat. BM | EN.']]
+  },
+  en: {
+    login: 'Log in', kick: 'For Malaysian SMEs', h1: 'Staff attendance, leave & payroll — <em>right from the phone.</em>',
+    lead: 'Staff punch in on their phones. Leave, OT, claims & payroll are calculated for you. You just review & approve.',
+    try: `Try Free for ${td} Days`, note: 'No credit card. Nothing to install — open in the browser & install as an app.',
+    mCo: 'Your Company', mDate: 'Monday, 1 Dec', mStart: 'START<br>WORK', mLoc: 'Location:', mPresent: 'Days present', mLeave: 'Leave left',
+    tHome: 'Home', tCal: 'Calendar', tReq: 'Requests', tMe: 'Profile',
+    hk: 'How it works', hh: 'From punch to payslip — automatically', hp: 'No more punch cards, manual hour counting or messy spreadsheets.',
+    f1: 'Punch', f1s: 'GPS, QR or kiosk', f2: 'Approve', f2s: 'Leave, OT, claims', f3: 'Calculate', f3s: 'Pay, EPF, SOCSO, PCB', f4: 'Pay', f4s: 'Slips & bank file',
+    k1: 'For staff', h2a: 'Easy for every employee',
+    mCal: 'Calendar', mIn: 'In', mOut: 'Out', mOk: 'Approved', s1: 'Own calendar', s1s: 'In, out, OT & leave',
+    mClaim: 'Claims', mRec: 'Receipt', mTot: 'Total', mChk: 'Checked', mAppr: 'Approved', s2: 'Travel claims', s2s: 'Distance & RM calculated',
+    mSlip: 'Payslip', mBasic: 'Basic pay', mAllow: 'Allowance', mEpf: 'EPF', mSocso: 'SOCSO + EIS', mNet: 'Net pay', mPub: 'Published', s3: 'Payslips in the app', s3s: 'Right after approval',
+    k2: 'Features', h2b: 'Everything in one system',
+    k3: 'Why ProAttendance', h2c: 'Built for Malaysian employers',
+    w1: 'Follows Malaysian rules', w1s: 'Latest EPF, SOCSO, EIS, SKBBK & PCB tables.',
+    w2: 'No hardware', w2s: 'Use staff phones or one tablet at the door.',
+    w3: 'Secure data', w3s: 'Each company is separate. Staff only see their own data.',
+    k4: 'Pricing', h2d: 'Simple pricing, all features included', perMonth: '/ month', bestV: 'Best value', unlimited: 'All features', staffNo: 'Unlimited staff', support: 'WhatsApp support', trialL: `${td}-day free trial`,
+    k5: 'Start', h2e: 'Start in 3 steps',
+    st1: 'Register your company', st1s: 'Name & email. Done in 2 minutes.', st2: 'Add staff', st2s: 'One by one or import Excel.', st3: 'Share the link', st3s: 'Staff log in & punch right away.',
+    h2f: 'Frequently asked',
+    faq: [['Do I need a punch machine?', 'No. Staff use their own phones, or one tablet as a kiosk.'],
+      ['Staff without mobile data?', 'Internet is needed when punching. Office Wi-Fi works too.'],
+      ['Does it calculate EPF, SOCSO & PCB?', 'Yes — using the official tables. SOCSO & CP39 contribution files can be downloaded.'],
+      ['Part-time staff?', 'Yes — paid by actual hours worked, with a daily hour limit.'],
+      ['How do I pay the subscription?', 'FPX or card via ToyyibPay, right inside the system.'],
+      ['Is my data safe?', 'Yes. Each company is separate and protected by login.']],
+    fh: 'Ready to try?', fp: `Free for ${td} days. No credit card.`, terms: 'Terms & Privacy', wa: 'Hi, I am interested in ProAttendance.',
+    feat: [['📍', 'GPS & QR punch', 'Geofence, selfie, QR codes & kiosk mode.'], ['🗓️', 'Shifts & roster', 'Auto roster, public holidays, night shifts.'],
+      ['🏖️', 'Leave & MC', 'Automatic balances, pro-rata, carry forward.'], ['⏱️', 'Automatic OT', 'From punches, admin approves.'],
+      ['🚗', 'Claims', 'Mileage, receipts, 2-step approval.'], ['💰', 'Payroll & slips', 'Draft review, approve, slips to staff.'],
+      ['🏛️', 'Contributions & PCB', 'EPF, SOCSO, EIS, SKBBK, auto PCB, CP39 file.'], ['📊', 'Reports', 'Excel, PDF per staff, management summary.'],
+      ['🔔', 'Notifications', 'Pop-ups & in-app bell.'], ['🗂️', 'HR files', 'Documents, warnings, assets, loans.'],
+      ['🧑‍🤝‍🧑', 'Part-time', 'Paid by the hour, daily hour limit.'], ['🏷️', 'Your brand', 'Company name & logo. BM | EN.']]
+  }
+};
+const money = (v) => 'RM' + Number(v || 0).toLocaleString('en-MY', { minimumFractionDigits: 0, maximumFractionDigits: 2 });
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+function render() {
+  const t = T[lang];
+  document.documentElement.lang = lang;
+  document.querySelectorAll('[data-t]').forEach(e => { e.textContent = t[e.dataset.t] ?? ''; });
+  document.querySelectorAll('[data-h]').forEach(e => { e.innerHTML = t[e.dataset.h] ?? ''; });
+  document.querySelectorAll('.lang button').forEach(b => b.classList.toggle('on', b.dataset.l === lang));
+  document.querySelectorAll('[data-reg]').forEach(a => { a.href = '/admin.html?register=1'; });
+  const wa = P.salesPhone ? `https://wa.me/${String(P.salesPhone).replace(/\D/g, '')}?text=${encodeURIComponent(t.wa)}` : '';
+  document.querySelectorAll('[data-wa]').forEach(a => { a.href = wa; a.style.display = wa ? '' : 'none'; });
+  document.getElementById('feat').innerHTML = t.feat.map(([e, h, p]) => `<div class="card"><div class="em">${e}</div><h3>${esc(h)}</h3><p>${esc(p)}</p></div>`).join('');
+  document.getElementById('faq').innerHTML = t.faq.map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('');
+  const plans = [['monthly', lang === 'ms' ? 'Bulanan' : 'Monthly', 1], ['sixMonth', lang === 'ms' ? '6 Bulan' : '6 Months', 6], ['yearly', lang === 'ms' ? 'Tahunan' : 'Yearly', 12]].filter(x => Number(P[x[0]]) > 0);
+  const base = Number(P.monthly || 0);
+  document.getElementById('price').innerHTML = plans.length ? plans.map(([k, n, m], i) => {
+    const amt = Number(P[k]), per = amt / m, save = base && m > 1 ? Math.round((1 - per / base) * 100) : 0, best = i === plans.length - 1 && plans.length > 1;
+    return `<div class="card ${best ? 'best' : ''}">${best ? `<span class="save">${t.bestV}${save > 0 ? ` · -${save}%` : ''}</span>` : save > 0 ? `<span class="save">-${save}%</span>` : ''}
+      <h3>${n}</h3><div class="amt">${money(amt)} ${m > 1 ? `<small>(${money(per)} ${t.perMonth})</small>` : `<small>${t.perMonth}</small>`}</div>
+      <ul><li>${t.unlimited}</li><li>${t.staffNo}</li><li>${t.trialL}</li><li>${t.support}</li></ul>
+      <a class="btn ${best ? 'gold' : 'dark'}" href="/admin.html?register=1">${t.try}</a></div>`;
+  }).join('') : `<div class="card"><h3>${t.trialL}</h3><a class="btn gold" href="/admin.html?register=1">${t.try}</a></div>`;
+  document.getElementById('yr').textContent = new Date().getFullYear();
+}
+document.querySelectorAll('.lang button').forEach(b => b.onclick = () => { lang = b.dataset.l; try { localStorage.setItem('pa_lang', lang); } catch {} render(); });
+render();
+const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { threshold: .12 });
+document.querySelectorAll('.rv').forEach(e => io.observe(e));
+</script>
+</body>
+</html>
