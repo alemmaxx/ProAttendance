@@ -39,7 +39,6 @@ h1{font-size:clamp(36px,7vw,58px);line-height:1.03;margin:14px 0 12px;letter-spa
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:54px;padding:0 22px;border-radius:16px;font:800 16px var(--f);text-decoration:none;border:0;cursor:pointer}
 .btn.gold{background:linear-gradient(#ecd085,#d9b44a);color:#1a1405;box-shadow:0 5px 0 #8a6d1e}
 .btn.dark{background:var(--ink);color:#fff;box-shadow:0 5px 0 #000}
-.btn.wa{background:#25d366;color:#06291a;box-shadow:0 5px 0 #138a43}
 .btn:active{transform:translateY(3px)}
 .note{font-size:13px;color:var(--sub);margin-top:12px}
 /* phone mockup */
@@ -86,7 +85,6 @@ h2{font-size:clamp(26px,4.5vw,36px);margin:6px 0 18px;letter-spacing:-.01em}
 .final{background:var(--dark);color:#eef1f6;border-radius:28px;padding:34px 22px;text-align:center;margin:10px 0 30px;background-image:radial-gradient(90% 80% at 85% 0%,#3a3013,transparent 60%)}
 .final h2{margin-top:0}.final p{color:#b9c1cf;margin:0 0 18px}.final .cta{justify-content:center}
 footer{text-align:center;color:var(--sub);font-size:13px;padding:0 0 30px}footer a{color:var(--sub)}
-.wa-float{position:fixed;right:16px;bottom:16px;z-index:20;background:#25d366;color:#06291a;font:800 15px var(--f);text-decoration:none;border-radius:99px;padding:12px 18px;box-shadow:0 8px 20px rgba(0,0,0,.2)}
 @media(max-width:760px){.hero{grid-template-columns:1fr;padding-top:26px}.grid{grid-template-columns:1fr 1fr}.why,.price,.steps{grid-template-columns:1fr}.login{display:none}}
 .rv{opacity:0;transform:translateY(16px);transition:.6s}.rv.in{opacity:1;transform:none}
 </style>
@@ -103,7 +101,7 @@ footer{text-align:center;color:var(--sub);font-size:13px;padding:0 0 30px}footer
       <span class="kick" data-t="kick"></span>
       <h1 data-h="h1"></h1>
       <p class="lead" data-t="lead"></p>
-      <div class="cta"><a class="btn gold" data-reg data-t="try"></a><a class="btn wa hide-wa" data-wa target="_blank" rel="noopener">WhatsApp</a></div>
+      <div class="cta"><a class="btn gold" data-reg data-t="try"></a></div>
       <p class="note" data-t="note"></p>
     </div>
     <div class="phone rv"><div class="scr">
@@ -189,10 +187,9 @@ footer{text-align:center;color:var(--sub);font-size:13px;padding:0 0 30px}footer
     <div class="sec-k">FAQ</div><h2 data-t="h2f"></h2><div id="faq"></div>
   </section>
 
-  <div class="final rv"><h2 data-t="fh"></h2><p data-t="fp"></p><div class="cta"><a class="btn gold" data-reg data-t="try"></a><a class="btn wa hide-wa" data-wa target="_blank" rel="noopener">WhatsApp</a></div></div>
+  <div class="final rv"><h2 data-t="fh"></h2><p data-t="fp"></p><div class="cta"><a class="btn gold" data-reg data-t="try"></a></div></div>
 </main>
 <footer>© <span id="yr"></span> ProAttendance · <a href="/" data-t="login"></a> · <a href="/privasi.html" data-t="terms"></a></footer>
-<a class="wa-float hide-wa" data-wa target="_blank" rel="noopener">💬 WhatsApp</a>
 
 <script type="module">
 import { db } from '/js/fb.js';
@@ -288,8 +285,6 @@ function render() {
   document.querySelectorAll('[data-h]').forEach(e => { e.innerHTML = t[e.dataset.h] ?? ''; });
   document.querySelectorAll('.lang button').forEach(b => b.classList.toggle('on', b.dataset.l === lang));
   document.querySelectorAll('[data-reg]').forEach(a => { a.href = '/admin.html?register=1'; });
-  const wa = P.salesPhone ? `https://wa.me/${String(P.salesPhone).replace(/\D/g, '')}?text=${encodeURIComponent(t.wa)}` : '';
-  document.querySelectorAll('[data-wa]').forEach(a => { a.href = wa; a.style.display = wa ? '' : 'none'; });
   document.getElementById('feat').innerHTML = t.feat.map(([e, h, p]) => `<div class="card"><div class="em">${e}</div><h3>${esc(h)}</h3><p>${esc(p)}</p></div>`).join('');
   document.getElementById('faq').innerHTML = t.faq.map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('');
   const plans = [['monthly', lang === 'ms' ? 'Bulanan' : 'Monthly', 1], ['sixMonth', lang === 'ms' ? '6 Bulan' : '6 Months', 6], ['yearly', lang === 'ms' ? 'Tahunan' : 'Yearly', 12]].filter(x => Number(P[x[0]]) > 0);
@@ -298,7 +293,7 @@ function render() {
     const amt = Number(P[k]), per = amt / m, save = base && m > 1 ? Math.round((1 - per / base) * 100) : 0, best = i === plans.length - 1 && plans.length > 1;
     return `<div class="card ${best ? 'best' : ''}">${best ? `<span class="save">${t.bestV}${save > 0 ? ` · -${save}%` : ''}</span>` : save > 0 ? `<span class="save">-${save}%</span>` : ''}
       <h3>${n}</h3><div class="amt">${money(amt)} ${m > 1 ? `<small>(${money(per)} ${t.perMonth})</small>` : `<small>${t.perMonth}</small>`}</div>
-      <ul><li>${t.unlimited}</li><li>${t.staffNo}</li><li>${t.trialL}</li><li>${t.support}</li></ul>
+      <ul><li>${t.unlimited}</li><li>${t.staffNo}</li><li>${t.trialL}</li></ul>
       <a class="btn ${best ? 'gold' : 'dark'}" href="/admin.html?register=1">${t.try}</a></div>`;
   }).join('') : `<div class="card"><h3>${t.trialL}</h3><a class="btn gold" href="/admin.html?register=1">${t.try}</a></div>`;
   document.getElementById('yr').textContent = new Date().getFullYear();
