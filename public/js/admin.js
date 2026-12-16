@@ -328,6 +328,7 @@ function renderShell() {
       <div class="side-foot">
         <div class="sf-mail" title="${esc(S.user.email || '')}">${esc(S.user.email || '')}</div>
         <div class="sf-row"><button class="btn btn-sm btn-ghost" id="manBtn">📘 ${L('Manual', 'Manual')}</button>${installBtn('btn btn-sm btn-soft')}</div>
+        ${S.isSuper && !S.me.support ? `<a class="btn btn-sm btn-primary" href="/superadmin.html" style="width:100%">⚙️ Super Admin</a>` : ''}
         <div class="sf-row">${langBtn()}<button class="btn btn-sm btn-ghost" id="lo">${icon('out', 15)} ${L('Keluar', 'Logout')}</button></div>
       </div>
     </aside>
@@ -1442,23 +1443,6 @@ function viewSettings() {
     <div id="admList"><div class="loader" style="min-height:60px"><span class="spin"></span></div></div>
   </div>` : ''}
 
-  <div class="card" style="border:2px dashed var(--brand)">
-    <h3>${L('Data Demo', 'Demo Data')}</h3>
-    <p class="small muted">${L('Isi syarikat ini dengan data contoh (8 pekerja, kehadiran 30 hari, syif, cuti, OT, tuntutan, tugasan, pengumuman, fail HR) untuk cuba semua ciri. Boleh dipadam bila-bila masa.', 'Fill this company with sample data (8 staff, 30 days of attendance, shifts, leave, OT, claims, tasks, announcements, HR files) to try every feature. Can be deleted any time.')}</p>
-    <div class="row">
-      <button class="btn btn-primary" id="demoSeed">${icon('plus', 18)} ${L('Isi Data Demo', 'Fill Demo Data')}</button>
-      <button class="btn btn-ghost" id="demoClear">${L('Padam Data Demo', 'Delete Demo Data')}</button>
-    </div>
-  </div>
-
-  <div class="card">
-    <h3>${L('Log Perubahan & Sandaran', 'Change Log & Backup')}</h3>
-    <div class="row">
-      <button class="btn btn-ghost" id="logBtn">${icon('doc', 18)} ${L('Lihat log perubahan', 'View change log')}</button>
-      <button class="btn btn-ghost" id="bkBtn">${icon('dl', 18)} ${L('Muat turun semua data (JSON)', 'Download all data (JSON)')}</button>
-    </div>
-  </div>
-
   <div class="card">
     <h3>${L('Akaun', 'Account')}</h3>
     <div class="set-row"><span class="muted">${L('E-mel', 'Email')}</span><b>${esc(S.user.email || '')}</b></div>
@@ -1537,9 +1521,6 @@ function viewSettings() {
   };
   $('#cpLink').onclick = () => copyText(location.origin + '/worker');
 
-  $('#logBtn').onclick = showLogs;
-  $('#demoSeed').onclick = (e) => seedDemo(e.currentTarget);
-  $('#demoClear').onclick = (e) => clearDemo(e.currentTarget);
   if (!S.me.support) pushAvailable().then(ok => {
     if (!ok || !$('#pushRow')) return;
     $('#pushRow').classList.remove('hide');
@@ -1549,7 +1530,6 @@ function viewSettings() {
       catch { toast(L('Notifikasi tidak dibenarkan oleh pelayar.', 'Notifications blocked by the browser.'), 'warn'); }
     };
   });
-  $('#bkBtn').onclick = (e) => backupAll(e.currentTarget);
   if ($('#admList')) { drawAdmins(); $('#admAdd').onclick = addAdmin; }
 
   // Jenis cuti
@@ -1639,6 +1619,9 @@ function holRow(h = {}) {
 async function viewBilling() {
   const c = S.company, d = daysLeft(c);
   $('#view').innerHTML = `
+  ${S.isSuper ? `<div class="card" style="border-color:var(--gold)"><div class="row between"><div><b>⚙️ Super Admin</b>
+    <div class="small muted">${L('Jualan · ubah langganan · kod promo · harga', 'Sales · change subscriptions · promo codes · pricing')}</div></div>
+    <a class="btn btn-primary" href="/superadmin.html">${L('Buka', 'Open')}</a></div></div>` : ''}
   <div class="card">
     <h3>${L('Status Langganan', 'Subscription Status')}</h3>
     <div class="stats" style="margin:.6rem 0 0">
