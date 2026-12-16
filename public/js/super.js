@@ -1,6 +1,6 @@
 // ProAttendance — Super Admin (pemilik sistem)
 import { auth, db } from './fb.js';
-import { APP_VERSION } from './config.js';
+import { APP_VERSION, isSuperUid } from './config.js';
 import { manualModal } from './manual.js';
 import {
   signInWithEmailAndPassword, onAuthStateChanged, signOut, GoogleAuthProvider, signInWithPopup
@@ -43,8 +43,8 @@ onAuthStateChanged(auth, async (u) => {
   if (!u) return renderLogin();
   app.innerHTML = `<div class="loader"><span class="spin"></span></div>`;
   const sup = await getDoc(doc(db, 'config', 'super')).catch(() => null);
-  if (!sup || !sup.exists()) return renderClaim();
-  if (sup.data().uid !== u.uid) {
+  if ((!sup || !sup.exists()) && !isSuperUid(u.uid)) return renderClaim();
+  if (!isSuperUid(u.uid, sup?.exists() ? sup.data() : null)) {
     app.innerHTML = `<div class="blocked"><div class="card"><h3>${L('Akses ditolak', 'Access denied')}</h3><p>${esc(u.email)}</p>
       <button class="btn btn-ghost" id="lo">${L('Log Keluar', 'Log Out')}</button></div></div>`;
     $('#lo').onclick = () => signOut(auth);
@@ -79,7 +79,7 @@ const NAV = () => [
   ['promos', 'plus', L('Kod Promo', 'Promo Codes')],
   ['agents', 'users', L('Agen / Reseller', 'Agents / Resellers')],
   ['kit', 'chat', L('Kit Promosi', 'Promo Kit')],
-  ['stats', 'chart', L('Statistik', 'Statistics')]
+  ['stats', 'chart', L('Laporan Langganan', 'Subscription Report')]
 ];
 
 function renderShell() {
@@ -263,43 +263,96 @@ async function viewPayments() {
     : `<div class="empty">${L('Tiada bayaran.', 'No payments.')}</div>`}</div>`;
 }
 
-// ---------- Statistik ----------
+// ---------- Laporan langganan (ringkasan, senarai pelanggan, hasil 12 bulan, eksport) ----------
+const PLAN_LBL = () => ({ trial: L('Percubaan', 'Trial'), monthly: L('Bulanan', 'Monthly'), sixMonth: L('6 bulan', '6 months'), yearly: L('Tahunan', 'Yearly'), promo: L('Kod promo', 'Promo code') });
+const subState = (c) => c.status === 'suspended' ? 'suspended' : isExpired(c) ? 'expired' : c.status === 'trial' ? 'trial' : 'active';
 async function viewStats() {
   loading();
   try { await Promise.all([loadCompanies(), loadPayments()]); }
   catch (e) { $('#view').innerHTML = `<div class="empty">${esc(authErr(e))}</div>`; return; }
-  const cs = S.companies;
-  const active = cs.filter(c => !isExpired(c) && c.status === 'active').length;
-  const trial = cs.filter(c => !isExpired(c) && c.status === 'trial').length;
-  const expired = cs.filter(c => isExpired(c)).length;
-  const workers = cs.reduce((a, c) => a + (c.workerCount || 0), 0);
-  const paid = S.payments.filter(p => p.status === 'paid');
-  const ym = new Date().toISOString().slice(0, 7);
-  const monthRev = paid.filter(p => (toDate(p.paidAt || p.createdAt)?.toISOString() || '').startsWith(ym)).reduce((a, p) => a + Number(p.amount || 0), 0);
+  const cs = S.companies, paid = S.payments.filter(p => p.status === 'paid');
+  const payTime = (p) => toDate(p.paidAt || p.createdAt);
+  const ym = todayStr().slice(0, 7);
+  const sumBy = {}; const lastBy = {};
+  paid.forEach(p => { sumBy[p.cid] = (sumBy[p.cid] || 0) + Number(p.amount || 0); const t = payTime(p)?.getTime() || 0; if (t > (lastBy[p.cid] || 0)) lastBy[p.cid] = t; });
+  const cnt = (st) => cs.filter(c => subState(c) === st).length;
+  const monthRev = paid.filter(p => (payTime(p)?.toISOString() || '').startsWith(ym)).reduce((a, p) => a + Number(p.amount || 0), 0);
   const totalRev = paid.reduce((a, p) => a + Number(p.amount || 0), 0);
+  const newThisMonth = cs.filter(c => (toDate(c.createdAt)?.toISOString() || '').startsWith(ym)).length;
+  const workers = cs.reduce((a, c) => a + (c.workerCount || 0), 0);
+  const conv = cs.length ? Math.round((cs.filter(c => sumBy[c.id] > 0).length / cs.length) * 100) : 0;
+  // Hasil 12 bulan
+  const now = new Date();
+  const months = Array.from({ length: 12 }, (_, i) => { const d = new Date(now.getFullYear(), now.getMonth() - 11 + i, 1); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`; });
+  const rev = months.map(m => paid.filter(p => (payTime(p)?.toISOString() || '').startsWith(m)).reduce((a, p) => a + Number(p.amount || 0), 0));
+  const max = Math.max(1, ...rev);
+  S.repF = S.repF || { q: '', st: '' };
   $('#view').innerHTML = `
   <div class="stats">
-    <div class="stat"><div class="n">${cs.length}</div><div class="t">${L('Jumlah syarikat', 'Total companies')}</div></div>
-    <div class="stat ok"><div class="n">${active}</div><div class="t">${L('Aktif berbayar', 'Paid active')}</div></div>
-    <div class="stat warn"><div class="n">${trial}</div><div class="t">${L('Percubaan', 'Trial')}</div></div>
-    <div class="stat bad"><div class="n">${expired}</div><div class="t">${L('Tamat / digantung', 'Expired / suspended')}</div></div>
+    <div class="stat"><div class="n">${cs.length}</div><div class="t">${L('Jumlah pelanggan', 'Total customers')}</div></div>
+    <div class="stat ok"><div class="n">${cnt('active')}</div><div class="t">${L('Aktif (berbayar)', 'Active (paid)')}</div></div>
+    <div class="stat warn"><div class="n">${cnt('trial')}</div><div class="t">${L('Dalam percubaan', 'In trial')}</div></div>
+    <div class="stat bad"><div class="n">${cnt('expired') + cnt('suspended')}</div><div class="t">${L('Tamat / digantung', 'Expired / suspended')}</div></div>
+    <div class="stat info"><div class="n">${paid.length}</div><div class="t">${L('Bayaran berjaya', 'Successful payments')}</div></div>
+    <div class="stat ok"><div class="n" style="font-size:1.2rem">${money(monthRev)}</div><div class="t">${L('Hasil bulan ini', 'Revenue this month')}</div></div>
+    <div class="stat"><div class="n" style="font-size:1.2rem">${money(totalRev)}</div><div class="t">${L('Hasil keseluruhan', 'Total revenue')}</div></div>
+    <div class="stat"><div class="n">${newThisMonth}</div><div class="t">${L('Daftar bulan ini', 'Sign-ups this month')} · ${conv}% ${L('pernah bayar', 'ever paid')}</div></div>
     <div class="stat info"><div class="n">${workers}</div><div class="t">${L('Jumlah pekerja', 'Total staff')}</div></div>
-    <div class="stat ok"><div class="n" style="font-size:1.25rem">${money(monthRev)}</div><div class="t">${L('Hasil bulan ini', 'Revenue this month')}</div></div>
-    <div class="stat"><div class="n" style="font-size:1.25rem">${money(totalRev)}</div><div class="t">${L('Jumlah hasil', 'Total revenue')}</div></div>
   </div>
-  <div class="card"><h3>${L('Ikut agen (bulan ini)', 'By agent (this month)')}</h3>
-    ${(() => {
-      const by = {};
-      paid.filter(p => p.ref && (toDate(p.paidAt || p.createdAt)?.toISOString() || '').startsWith(ym)).forEach(p => { by[p.ref] = (by[p.ref] || 0) + Number(p.amount || 0); });
-      const refs = cs.reduce((m, c) => { if (c.ref) m[c.ref] = (m[c.ref] || 0) + 1; return m; }, {});
-      const keys = [...new Set([...Object.keys(by), ...Object.keys(refs)])];
-      return keys.length ? keys.map(k => `<div class="set-row"><span class="mono">${esc(k)}</span><span class="small">${refs[k] || 0} ${L('syarikat', 'companies')} · ${money(by[k] || 0)}</span></div>`).join('') : `<div class="empty small">${L('Tiada.', 'None.')}</div>`;
-    })()}
+  <div class="card"><h3>${L('Hasil 12 bulan', 'Revenue, 12 months')}</h3>
+    <div class="mg-chart">${months.map((m, k) => `<div class="mg-col" title="${m}: ${money(rev[k])}"><div class="mg-v">${rev[k] ? (rev[k] >= 1000 ? (rev[k] / 1000).toFixed(1) + 'k' : Math.round(rev[k])) : ''}</div>
+      <div class="mg-bar ${m === ym ? 'on' : ''}" style="height:calc((100% - 34px) * ${(rev[k] / max).toFixed(3)})"></div><div class="mg-l">${m.slice(5)}/${m.slice(2, 4)}</div></div>`).join('')}</div></div>
+  <div class="card">
+    <div class="row between" style="margin-bottom:.6rem">
+      <h3 style="margin:0">${L('Senarai pelanggan', 'Customer list')}</h3>
+      <div class="row">
+        <input class="input" id="rpQ" placeholder="${L('Cari syarikat / emel / telefon', 'Search company / email / phone')}" value="${esc(S.repF.q)}" style="width:auto;min-width:200px">
+        <select class="input" id="rpS" style="width:auto">
+          <option value="">${L('Semua status', 'All statuses')}</option>
+          ${[['active', L('Aktif', 'Active')], ['trial', L('Percubaan', 'Trial')], ['expired', L('Tamat', 'Expired')], ['suspended', L('Digantung', 'Suspended')]].map(([k, v]) => `<option value="${k}" ${S.repF.st === k ? 'selected' : ''}>${v}</option>`).join('')}
+        </select>
+        <button class="btn btn-sm btn-ghost" id="rpX">${icon('dl', 16)} CSV</button>
+      </div>
+    </div>
+    <div class="table-wrap"><table><thead><tr><th>${L('Syarikat', 'Company')}</th><th>${L('Status', 'Status')}</th><th>${L('Pakej', 'Plan')}</th><th>${L('Tamat', 'Expires')}</th><th class="right">${L('Pekerja', 'Staff')}</th><th class="right">${L('Jumlah bayar', 'Total paid')}</th><th>${L('Bayaran terakhir', 'Last payment')}</th><th>${L('Daftar', 'Joined')}</th></tr></thead>
+      <tbody id="rpBody"></tbody></table></div>
   </div>
   <div class="card"><h3>${L('Akan tamat dalam 7 hari', 'Expiring within 7 days')}</h3>
     ${cs.filter(c => !isExpired(c) && daysLeft(c) <= 7).map(c => `<div class="set-row"><span>${esc(c.name)} <span class="xs muted">${esc(c.phone || '')}</span></span>${statusBadge(c)} <b>${daysLeft(c)} ${L('hari', 'days')}</b></div>`).join('')
       || `<div class="empty small">${L('Tiada.', 'None.')}</div>`}
+  </div>
+  <div class="card"><h3>${L('Ikut agen (bulan ini)', 'By agent (this month)')}</h3>
+    ${(() => {
+      const by = {};
+      paid.filter(p => p.ref && (payTime(p)?.toISOString() || '').startsWith(ym)).forEach(p => { by[p.ref] = (by[p.ref] || 0) + Number(p.amount || 0); });
+      const refs = cs.reduce((m, c) => { if (c.ref) m[c.ref] = (m[c.ref] || 0) + 1; return m; }, {});
+      const keys = [...new Set([...Object.keys(by), ...Object.keys(refs)])];
+      return keys.length ? keys.map(k => `<div class="set-row"><span class="mono">${esc(k)}</span><span class="small">${refs[k] || 0} ${L('syarikat', 'companies')} · ${money(by[k] || 0)}</span></div>`).join('') : `<div class="empty small">${L('Tiada.', 'None.')}</div>`;
+    })()}
   </div>`;
+  const rows = () => cs.filter(c => (!S.repF.st || subState(c) === S.repF.st)
+    && (!S.repF.q || [c.name, c.code, c.email, c.phone].join(' ').toLowerCase().includes(S.repF.q.toLowerCase())));
+  const draw = () => {
+    const list = rows();
+    $('#rpBody').innerHTML = list.map(c => `<tr><td><b>${esc(c.name)}</b><div class="xs muted">${esc(c.code || '')}${c.email ? ' · ' + esc(c.email) : ''}${c.phone ? ' · ' + esc(c.phone) : ''}</div></td>
+      <td>${statusBadge(c)}</td><td>${esc(PLAN_LBL()[c.plan] || c.plan || (c.status === 'trial' ? PLAN_LBL().trial : '—'))}</td>
+      <td class="small">${fmtDate(c.expiry)}${!isExpired(c) ? ` <span class="xs muted">(${daysLeft(c)} ${L('hari', 'days')})</span>` : ''}</td>
+      <td class="right">${c.workerCount || 0}</td><td class="right bold">${money(sumBy[c.id] || 0)}</td>
+      <td class="small">${lastBy[c.id] ? fmtDate(new Date(lastBy[c.id])) : '—'}</td><td class="small">${fmtDate(c.createdAt)}</td></tr>`).join('')
+      || `<tr><td colspan="8" class="empty">${L('Tiada pelanggan.', 'No customers.')}</td></tr>`;
+  };
+  draw();
+  $('#rpQ').oninput = (e) => { S.repF.q = e.target.value; draw(); };
+  $('#rpS').onchange = (e) => { S.repF.st = e.target.value; draw(); };
+  $('#rpX').onclick = () => {
+    const q = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+    const st = { active: 'Aktif', trial: 'Percubaan', expired: 'Tamat', suspended: 'Digantung' };
+    const csv = [['Syarikat', 'Kod', 'Emel', 'Telefon', 'Status', 'Pakej', 'Tamat', 'Pekerja', 'Jumlah bayar (RM)', 'Bayaran terakhir', 'Daftar', 'Agen'].map(q).join(','),
+      ...rows().map(c => [c.name, c.code, c.email, c.phone, st[subState(c)], PLAN_LBL()[c.plan] || c.plan || '', fmtDate(c.expiry), c.workerCount || 0,
+        (sumBy[c.id] || 0).toFixed(2), lastBy[c.id] ? fmtDate(new Date(lastBy[c.id])) : '', fmtDate(c.createdAt), c.ref || ''].map(q).join(','))].join('\r\n');
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob(['﻿' + csv], { type: 'text/csv;charset=utf-8' })); a.download = `laporan-langganan-${todayStr()}.csv`; a.click();
+  };
 }
 
 

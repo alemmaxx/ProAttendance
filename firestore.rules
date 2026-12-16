@@ -10,7 +10,11 @@ service cloud.firestore {
     function hasUser() { return signedIn() && exists(userPath()); }
     function me() { return get(userPath()).data; }
     function superPath() { return /databases/$(database)/documents/config/super; }
-    function isSuper() { return signedIn() && exists(superPath()) && get(superPath()).data.uid == request.auth.uid; }
+    // Super Admin: pemilik asal (config/super.uid), senarai tambahan (config/super.uids) & akaun tetap di bawah
+    function isSuper() {
+      return signedIn() && (request.auth.uid in ['D3U6Dxs5joZQq5EYRdjZQUmRV773']
+        || (exists(superPath()) && (get(superPath()).data.uid == request.auth.uid || request.auth.uid in get(superPath()).data.get('uids', []))));
+    }
     // Super Admin boleh masuk ke mana-mana syarikat (mod sokongan)
     function isAdminOf(cid) { return isSuper() || (hasUser() && me().role == 'admin' && me().cid == cid); }
     // Admin penuh = pemilik / pengurus (bukan penyelia)

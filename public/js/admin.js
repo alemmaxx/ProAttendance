@@ -1,6 +1,6 @@
 // ProAttendance — Halaman Admin Syarikat
 import { auth, db, call, workerEmail, FIREBASE_CONFIG } from './fb.js';
-import { APP_VERSION } from './config.js';
+import { APP_VERSION, isSuperUid } from './config.js';
 import { manualModal, manualFirstTime, ADMIN_TOPIC } from './manual.js';
 import { bellHtml, startInbox, bindBell } from './inbox.js';
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
@@ -155,7 +155,7 @@ onAuthStateChanged(auth, async (u) => {
       getDoc(doc(db, 'users', u.uid)), getDoc(doc(db, 'config', 'plans')).catch(() => null), getDoc(doc(db, 'config', 'super')).catch(() => null)
     ]);
     S.plans = plS?.exists() ? plS.data() : {};
-    S.isSuper = !!(supS?.exists() && supS.data().uid === u.uid);
+    S.isSuper = isSuperUid(u.uid, supS?.exists() ? supS.data() : null);
     const asCid = new URLSearchParams(location.search).get('cid');
     if (S.isSuper && asCid) {
       // Mod sokongan: Super Admin masuk ke syarikat pelanggan

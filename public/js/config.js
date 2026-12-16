@@ -30,4 +30,8 @@ export const SDK = "10.12.2";
 export const VAPID_KEY = "BKhLhZl6oEhxwII8FmLcy262N2JRpJYuHRj3CBekzWyJAd3-iWxbpODwxVb9Kz-SK51MpRVL5jp4D3oAp68Uk8Y";
 
 // Versi aplikasi (dipaparkan di bawah menu — untuk pastikan deploy terkini)
-export const APP_VERSION = "2026.11.23-b";
+// Akaun Super Admin tetap (UID log masuk) — selain pemilik dalam config/super
+export const SUPER_UIDS = ['D3U6Dxs5joZQq5EYRdjZQUmRV773'];
+export const isSuperUid = (uid, sup) => !!uid && (SUPER_UIDS.includes(uid) || (sup && (sup.uid === uid || (sup.uids || []).includes(uid))));
+
+export const APP_VERSION = "2026.12.16-a";
