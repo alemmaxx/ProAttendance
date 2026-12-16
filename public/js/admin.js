@@ -439,6 +439,8 @@ function go(v) {
 function checkPaywall() {
   $('#paywall')?.remove();
   if (!isExpired(S.company) || S.me.support) return;
+  // Super Admin tidak disekat — hanya peringatan (pekerja tetap tidak boleh punch sehingga dilanjutkan)
+  if (S.isSuper) { toast(L('Langganan syarikat ini tamat. Lanjutkan di Super Admin → Syarikat supaya pekerja boleh punch.', 'This company\'s subscription has expired. Extend it in Super Admin → Companies so staff can punch.'), 'warn', 8000); return; }
   const el = document.createElement('div');
   el.className = 'paywall'; el.id = 'paywall';
   el.innerHTML = `<div class="card">
