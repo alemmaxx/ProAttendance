@@ -22,6 +22,14 @@ export function ageAt(dob, period) {
   return y - by - (m < bm ? 1 : 0);
 }
 
+// Kadar boleh diubah oleh finance (Tetapan Kewangan) bila kerajaan menukar kadar
+export const STAT_RATES = {
+  epfEe: 11, epfErLow: 13, epfErHigh: 12, epfErLimit: 5000, epfFgnEe: 2, epfFgnEr: 2, epf60Ee: 0, epf60Er: 4,
+  socsoEe: 0.5, socsoEr: 1.75, socsoEr2: 1.25, socsoCeil: 6000, eisEe: 0.2, eisEr: 0.2, skbbk: ''
+};
+const RT = (r) => ({ ...STAT_RATES, ...(r || {}) });
+const pct = (v) => Number(v || 0) / 100;
+
 // ---------- KWSP ----------
 function epfBand(w) {
   if (w <= 10) return 0;
@@ -29,23 +37,24 @@ function epfBand(w) {
   if (w <= 20000) return Math.ceil(w / 100) * 100;
   return w;
 }
-export function epf(wage, { nationality = 'citizen', age = null } = {}) {
+export function epf(wage, { nationality = 'citizen', age = null, rates = null } = {}) {
+  const R = RT(rates);
   const w = Math.max(0, Number(wage) || 0);
   if (w <= 10) return { ee: 0, er: 0, note: '' };
-  if (nationality === 'foreign') return { ee: ceilRM(w * 0.02), er: ceilRM(w * 0.02), note: L('Asing 2% + 2%', 'Foreign 2% + 2%') };
-  const U = epfBand(w), over60 = age != null && age >= 60;
+  if (nationality === 'foreign') return { ee: ceilRM(w * pct(R.epfFgnEe)), er: ceilRM(w * pct(R.epfFgnEr)), note: L(`Asing ${R.epfFgnEe}% + ${R.epfFgnEr}%`, `Foreign ${R.epfFgnEe}% + ${R.epfFgnEr}%`) };
+  const U = epfBand(w), over60 = age != null && age >= 60, low = w <= Number(R.epfErLimit || 5000);
   let eeR, erR, note;
-  if (!over60) { eeR = 0.11; erR = w <= 5000 ? 0.13 : 0.12; note = ''; }
-  else if (nationality === 'pr') { eeR = 0.055; erR = w <= 5000 ? 0.065 : 0.06; note = L('PR ≥60', 'PR ≥60'); }
-  else { eeR = 0; erR = 0.04; note = L('≥60 tahun', 'age ≥60'); }
+  if (!over60) { eeR = pct(R.epfEe); erR = pct(low ? R.epfErLow : R.epfErHigh); note = ''; }
+  else if (nationality === 'pr') { eeR = pct(R.epfEe) / 2; erR = pct(low ? R.epfErLow : R.epfErHigh) / 2; note = L('PR ≥60', 'PR ≥60'); }
+  else { eeR = pct(R.epf60Ee); erR = pct(R.epf60Er); note = L('≥60 tahun', 'age ≥60'); }
   return { ee: eeR ? ceilRM(U * eeR) : 0, er: ceilRM(U * erR), note };
 }
 
 // ---------- PERKESO / SIP / SKBBK (titik tengah julat) ----------
 const LOW = [[0, 30], [30, 50], [50, 70], [70, 100], [100, 140], [140, 200], [200, 300]];
 export const SOCSO_CEIL = 6000;
-function midpoint(wage) {
-  const w = Math.min(Math.max(0, Number(wage) || 0), SOCSO_CEIL);
+function midpoint(wage, ceil = SOCSO_CEIL) {
+  const w = Math.min(Math.max(0, Number(wage) || 0), Number(ceil) || SOCSO_CEIL);
   if (w <= 0) return 0;
   const lo = LOW.find(([a, b]) => w > a && w <= b);
   if (lo) return (lo[0] + lo[1]) / 2;
@@ -54,18 +63,20 @@ function midpoint(wage) {
 }
 export const skbbkRate = (period) => (period >= '2031-06' ? 0.0125 : period >= '2028-06' ? 0.01 : period >= '2026-06' ? 0.0075 : 0);
 
-export function socso(wage, { nationality = 'citizen', age = null, cat2 = false, skbbk = true, period = '' } = {}) {
-  const mp = midpoint(wage);
+export function socso(wage, { nationality = 'citizen', age = null, cat2 = false, skbbk = true, period = '', rates = null } = {}) {
+  const R = RT(rates);
+  const mp = midpoint(wage, R.socsoCeil);
   if (!mp) return { ee: 0, er: 0, skbbk: 0, cat: 0 };
   const second = cat2 || (age != null && age >= 60);
-  const er = to5sen(mp * (second ? 0.0125 : 0.0175));
-  const ee = second ? 0 : to5sen(mp * 0.005);
-  const sk = (nationality === 'foreign' || skbbk !== false) ? to5sen(mp * skbbkRate(period || '9999')) : 0;
+  const er = to5sen(mp * pct(second ? R.socsoEr2 : R.socsoEr));
+  const ee = second ? 0 : to5sen(mp * pct(R.socsoEe));
+  const skR = R.skbbk !== '' && R.skbbk != null ? pct(R.skbbk) : skbbkRate(period || '9999');
+  const sk = (nationality === 'foreign' || skbbk !== false) ? to5sen(mp * skR) : 0;
   return { ee: r2(ee), er: r2(er), skbbk: r2(sk), cat: second ? 2 : 1 };
 }
-export function eis(wage, { nationality = 'citizen', age = null } = {}) {
+export function eis(wage, { nationality = 'citizen', age = null, rates = null } = {}) {
+  const R = RT(rates);
   if (nationality === 'foreign' || (age != null && age >= 60)) return { ee: 0, er: 0 };
-  const mp = midpoint(wage);
-  const v = r2(to5sen(mp * 0.002));
-  return { ee: v, er: v };
+  const mp = midpoint(wage, R.socsoCeil);
+  return { ee: r2(to5sen(mp * pct(R.eisEe))), er: r2(to5sen(mp * pct(R.eisEr))) };
 }

@@ -25,6 +25,21 @@ export const STD_DED_DEFAULT = [
   { key: 'personal', name: 'Peribadi', method: 'fixed', value: 0, base: 'basic' }
 ];
 export const stdDedList = (c) => Array.isArray(c?.stdDed) ? c.stdDed : STD_DED_DEFAULT;
+export function stdDeductions(c, w, earnings) {
+  const earnSum = (earnings || []).reduce((a, e) => a + Number(e.amount || 0), 0);
+  const basic = (earnings || []).filter(e => e.kind === 'basic').reduce((a, e) => a + Number(e.amount || 0), 0);
+  const out = [];
+  stdDedList(c).forEach(sd => {
+    const on = w?.stdDed?.[sd.key];
+    if (!on || !on.on) return;
+    const own = Number(on.amount || 0);
+    const baseAmt = sd.base === 'gross' ? earnSum : basic;
+    const amt = r2(own > 0 ? own : sd.method === 'percent' ? baseAmt * Number(sd.value || 0) / 100 : Number(sd.value || 0));
+    if (amt <= 0) return;
+    out.push({ name: sd.name, note: own > 0 ? '' : sd.method === 'percent' ? `${sd.value}% × ${money(baseAmt)}` : '', amount: amt, kind: sd.key === 'zakat' ? 'zakat' : 'std', key: sd.key });
+  });
+  return out;
+}
 const allowFlags = (P, name) => {
   const t = P.allowTpl.find(x => String(x.name || '').trim().toLowerCase() === String(name || '').trim().toLowerCase());
   return t ? { epf: !!t.epf, socso: !!t.socso } : { epf: !!P.otherAllowEpf, socso: !!P.otherAllowSocso };
@@ -144,16 +159,7 @@ export function computeItem({ c, w, period, recs, roster = {}, reqs = [], loans 
   if (!partTime && P.lateMode === 'perDay' && lateDays) deductions.push({ name: L('Potongan lewat', 'Late deduction'), note: `${lateDays} × ${money(P.lateAmount)}`, amount: r2(lateDays * P.lateAmount), kind: 'late' });
 
   // Potongan pilihan (Tetapan Kewangan → Potongan Gaji) yang diaktifkan untuk pekerja ini
-  const earnSum = earnings.reduce((a, e) => a + Number(e.amount || 0), 0);
-  stdDedList(c).forEach(sd => {
-    const on = w.stdDed?.[sd.key];
-    if (!on || !on.on) return;
-    const own = Number(on.amount || 0);
-    const baseAmt = sd.base === 'gross' ? earnSum : basic;
-    const amt = r2(own > 0 ? own : sd.method === 'percent' ? baseAmt * Number(sd.value || 0) / 100 : Number(sd.value || 0));
-    if (amt <= 0) return;
-    deductions.push({ name: sd.name, note: own > 0 ? '' : sd.method === 'percent' ? `${sd.value}% × ${money(baseAmt)}` : '', amount: amt, kind: sd.key === 'zakat' ? 'zakat' : 'std', key: sd.key });
-  });
+  deductions.push(...stdDeductions(c, w, earnings));
   // Potongan dari profil pekerja
   (w.deductions || []).forEach(d => {
     if (!d.amount) return;
@@ -211,7 +217,7 @@ export function applyStatutory(item, P, w = {}) {
   } else if (P.statMode !== 'percent') {
     // Jadual rasmi KWSP / PERKESO / SIP / SKBBK ikut status & umur pekerja
     const period = item.period || new Date().toISOString().slice(0, 7);
-    const o = { nationality: w.nationality || 'citizen', age: ageAt(w.dob, period), cat2: !!w.socsoCat2, skbbk: w.skbbk !== false, period };
+    const o = { nationality: w.nationality || 'citizen', age: ageAt(w.dob, period), cat2: !!w.socsoCat2, skbbk: w.skbbk !== false, period, rates: P.statRates || null };
     const E = epfT(epfBase, o), So = socsoT(socsoBase, o), Ei = eisT(socsoBase, o);
     ee = { epf: E.ee, socso: So.ee, eis: Ei.ee, pcb: r2(pcb) };
     skbbk = So.skbbk;

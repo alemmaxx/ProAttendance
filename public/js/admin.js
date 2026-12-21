@@ -3,6 +3,7 @@ import { auth, db, call, workerEmail, FIREBASE_CONFIG } from './fb.js';
 import { APP_VERSION, isSuperUid } from './config.js';
 import { manualModal, manualFirstTime, ADMIN_TOPIC } from './manual.js';
 import { bellHtml, startInbox, bindBell } from './inbox.js';
+import { STAT_RATES } from './statutory.js';
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
 import {
   getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, onAuthStateChanged, signOut,
@@ -23,7 +24,7 @@ import {
   REQ_LABEL, STATUS_BADGE, countLeaveDays, submitAutoOT
 } from './sched.js';
 import {
-  computeItem, applyStatutory, totals, payrollSettings, periodRange, periodLabel, payslipHtml, openPrint, r2, MIN_WAGE, stdDedList
+  computeItem, applyStatutory, totals, payrollSettings, periodRange, periodLabel, payslipHtml, openPrint, r2, MIN_WAGE, stdDedList, stdDeductions
 } from './payroll.js';
 import { pushAvailable, enablePush, refreshPush } from './push.js';
 import { computeClaim, claimRates, CLAIM_RATE_DEFAULTS, claimDocHtml, claimExcel, claimSummaryExcel, statusBadge as claimBadge, claimTimeline } from './claims.js';
@@ -305,6 +306,7 @@ const NAV = () => [
   ['approvals', 'check', L('Kelulusan (Cuti/OT)', 'Approvals (Leave/OT)')],
   ['claims', 'doc', L('Tuntutan', 'Claims')],
   ['payroll', 'money', L('Gaji', 'Payroll')],
+  ['finance', 'gear', L('Tetapan Kewangan', 'Finance Settings')],
   ['hr', 'shield', L('Fail HR', 'HR Files')],
   ['locations', 'pin', L('Lokasi', 'Locations')],
   ['reports', 'chart', L('Laporan', 'Reports')],
@@ -420,6 +422,7 @@ function go(v) {
     approvals: [L('Kelulusan.', 'Approvals.'), L('Cuti, OT (masuk slip gaji), pembetulan punch, pendahuluan & tukar syif.', 'Leave, OT (goes to payslip), punch fixes, advances & shift swaps.')],
     claims: [L('Tuntutan pekerja.', 'Staff claims.'), L('Borang tuntutan bulanan — dokumen kelulusan berasingan, tidak masuk slip gaji.', 'Monthly claim forms — separate approval document, not in the payslip.')],
     tasks: [L('Tugasan harian.', 'Daily tasks.'), L('Beri tugasan dan semak yang sudah siap.', 'Assign tasks and check what is done.')],
+    finance: [L('Tetapan kewangan.', 'Finance settings.'), L('Kadar caruman, potongan, elaun, OT & PCB.', 'Contribution rates, deductions, allowances, OT & PCB.')],
     payroll: [L('Gaji pekerja.', 'Payroll.'), L('Jana, semak, kunci & terbit slip gaji.', 'Generate, review, lock & publish payslips.')],
     hr: [L('Fail HR.', 'HR files.'), L('Dokumen, amaran, prestasi, aset, pinjaman & onboarding.', 'Documents, warnings, reviews, assets, loans & onboarding.')],
     locations: [L('Lokasi kerja.', 'Work locations.'), L('Cawangan, geofence, kod QR & mod kiosk.', 'Branches, geofence, QR codes & kiosk mode.')],
@@ -432,7 +435,7 @@ function go(v) {
   $('#vH').textContent = H[0];
   $('#vSub').textContent = H[1];
   ({ dashboard: viewDashboard, workers: viewWorkers, locations: viewLocations, reports: viewReports,
-     news: viewNews, settings: viewSettings, billing: viewBilling, roster: viewRoster, approvals: viewApprovals, payroll: viewPayroll, tasks: viewTasks, hr: viewHR, claims: viewClaims })[v]();
+     news: viewNews, settings: viewSettings, finance: () => { $('#view').innerHTML = '<div id="payBody"></div>'; drawPaySettings(); }, billing: viewBilling, roster: viewRoster, approvals: viewApprovals, payroll: viewPayroll, tasks: viewTasks, hr: viewHR, claims: viewClaims })[v]();
   window.scrollTo(0, 0);
 }
 
@@ -768,7 +771,7 @@ function workerForm(w) {
       </table></div>
       <p class="xs muted">${L('Kosongkan untuk guna nilai lalai syarikat.', 'Leave blank to use the company default.')}</p>
       <div class="sec-title">${L('Elaun', 'Allowances')}</div>
-      <p class="xs muted" style="margin-top:-.3rem">${L('KWSP / PERKESO untuk setiap elaun ditetapkan oleh finance di Gaji → Tetapan Kewangan.', 'EPF / SOCSO for each allowance is set by finance in Payroll → Finance Settings.')}</p>
+      <p class="xs muted" style="margin-top:-.3rem">${L('KWSP / PERKESO untuk setiap elaun ditetapkan oleh finance di Tetapan Kewangan.', 'EPF / SOCSO for each allowance is set by finance in Finance Settings.')}</p>
       <datalist id="dedList">${['Zakat', 'Tabung Haji', 'ASB', L('Pinjaman', 'Loan'), L('Peribadi', 'Personal'), L('Cukai Pendapatan', 'Income Tax')].map(x => `<option value="${esc(x)}">`).join('')}</datalist>
       <datalist id="allowList">${tpls.map(t => `<option value="${esc(t.name)}">`).join('')}</datalist>
       <div id="allowBox">${(w.allowances || []).map(a => allowRow(a)).join('')}</div>
@@ -2098,14 +2101,14 @@ function viewPayroll() {
       <button data-ptab="run">${L('Proses Gaji', 'Run Payroll')}</button>
       <button data-ptab="mgmt">📊 ${L('Ringkasan Pengurusan', 'Management Summary')}</button>
       <button data-ptab="ea">${L('Ringkasan Tahunan (EA)', 'Yearly Summary (EA)')}</button>
-      <button data-ptab="settings">${L('Tetapan Kewangan', 'Finance Settings')}</button>
     </div>
     <div id="payBody"></div>`;
   $$('[data-ptab]').forEach(b => {
     b.classList.toggle('on', b.dataset.ptab === S.payTab);
     b.onclick = () => { S.payTab = b.dataset.ptab; viewPayroll(); };
   });
-  S.payTab === 'settings' ? drawPaySettings() : S.payTab === 'ea' ? drawEA() : S.payTab === 'mgmt' ? drawPayMgmt() : drawPayrun();
+  if (S.payTab === 'settings') S.payTab = 'run';
+  S.payTab === 'ea' ? drawEA() : S.payTab === 'mgmt' ? drawPayMgmt() : drawPayrun();
 }
 
 // ---------- Ringkasan pengurusan: kos majikan, pecahan, OT, jabatan & trend 12 bulan (slip diluluskan sahaja) ----------
@@ -2249,6 +2252,9 @@ async function drawPayrun() {
     const w = S.workers.find(q => q.id === x.workerId); if (!w) return;
     Object.assign(x, { name: w.name || x.name, ic: w.ic || '', position: w.position || '', dept: w.dept || '', bank: w.bank || '', bankAcc: w.bankAcc || '',
       epfNo: w.epfNo || '', socsoNo: w.socsoNo || '', taxNo: w.taxNo || '', thNo: w.thNo || '', asbNo: w.asbNo || '' });
+    // Potongan pilihan & kadar caruman terkini (tanpa perlu jana semula)
+    x.deductions = [...(x.deductions || []).filter(d => d.kind !== 'std' && !(d.kind === 'zakat' && !d.auto)), ...stdDeductions(S.company, w, x.earnings)];
+    totals(applyStatutory(x, payrollSettings(S.company), w));
   });
   S.payRun = run;
   if (!run) {
@@ -2786,13 +2792,27 @@ function drawPaySettings() {
         <option value="percent" ${P.statMode === 'percent' ? 'selected' : ''}>${L('Peratus manual (isi sendiri)', 'Manual percentage (enter yourself)')}</option>
       </select></div>
     <div id="pModeTable" class="${P.statMode === 'percent' ? 'hide' : ''}">
-      <p class="small muted">${L('Dikira automatik ikut jadual rasmi (kemas kini Nov 2026), status warganegara & umur setiap pekerja:', 'Calculated automatically from the official schedules (updated Nov 2026), each staff member\'s citizenship & age:')}</p>
+      <p class="small muted">${L('Kadar semasa (ubah bila kerajaan menukar kadar). Julat & pembundaran ikut jadual rasmi.', 'Current rates (change when the government updates them). Bands & rounding follow the official tables.')}</p>
+      ${(() => { const R = { ...STAT_RATES, ...(P.statRates || {}) }; const n = (k, step = '0.01') => `<input class="input" type="number" step="${step}" min="0" data-sr="${k}" value="${R[k] ?? ''}" style="max-width:110px">`;
+        return `<div class="table-wrap"><table><thead><tr><th></th><th>${L('Pekerja (%)', 'Employee (%)')}</th><th>${L('Majikan (%)', 'Employer (%)')}</th></tr></thead><tbody>
+          <tr><td>${L('KWSP', 'EPF')} (${L('gaji ≤', 'pay ≤')} RM${n('epfErLimit', '1').replace('max-width:110px', 'max-width:90px;display:inline-block')})</td><td>${n('epfEe')}</td><td>${n('epfErLow')}</td></tr>
+          <tr><td>${L('KWSP', 'EPF')} (${L('gaji lebih', 'pay above')})</td><td class="muted small">${L('sama', 'same')}</td><td>${n('epfErHigh')}</td></tr>
+          <tr><td>${L('KWSP — umur ≥60', 'EPF — age ≥60')}</td><td>${n('epf60Ee')}</td><td>${n('epf60Er')}</td></tr>
+          <tr><td>${L('KWSP — pekerja asing', 'EPF — foreign staff')}</td><td>${n('epfFgnEe')}</td><td>${n('epfFgnEr')}</td></tr>
+          <tr><td>${L('PERKESO Kategori 1', 'SOCSO Category 1')}</td><td>${n('socsoEe')}</td><td>${n('socsoEr')}</td></tr>
+          <tr><td>${L('PERKESO Kategori 2 (≥60)', 'SOCSO Category 2 (≥60)')}</td><td class="muted small">0</td><td>${n('socsoEr2')}</td></tr>
+          <tr><td>${L('SIP', 'EIS')}</td><td>${n('eisEe')}</td><td>${n('eisEr')}</td></tr>
+          <tr><td>SKBBK / Lindung 24 Jam</td><td>${n('skbbk')}<div class="xs muted">${L('kosong = ikut tarikh rasmi', 'blank = official schedule')}</div></td><td class="muted small">-</td></tr>
+          <tr><td>${L('Siling gaji PERKESO / SIP (RM)', 'SOCSO / EIS wage ceiling (RM)')}</td><td colspan="2">${n('socsoCeil', '100')}</td></tr>
+        </tbody></table></div>
+        <button type="button" class="btn btn-sm btn-ghost" id="srReset" style="margin-top:.4rem">${L('Set semula ke kadar rasmi', 'Reset to official rates')}</button>`; })()}
+      <details class="small" style="margin-top:.5rem"><summary class="muted">${L('Nota kadar rasmi', 'Official rate notes')}</summary>
       <ul class="small" style="padding-left:1.1rem;line-height:1.6;margin:.3rem 0 .6rem">
         <li>${L('KWSP: 11% pekerja; majikan 13% (≤RM5,000) / 12%. Umur ≥60: 0% / 4%. Asing: 2% / 2%. Ikut julat Jadual Ketiga.', 'EPF: 11% employee; employer 13% (≤RM5,000) / 12%. Age ≥60: 0% / 4%. Foreign: 2% / 2%. Third Schedule bands.')}</li>
         <li>${L('PERKESO: Kategori 1 — majikan 1.75%, pekerja 0.5%; Kategori 2 (≥60) — majikan 1.25%. Siling RM6,000.', 'SOCSO: Category 1 — employer 1.75%, employee 0.5%; Category 2 (≥60) — employer 1.25%. Ceiling RM6,000.')}</li>
         <li>${L('SIP: 0.2% + 0.2% (bukan untuk asing / ≥60). Siling RM6,000.', 'EIS: 0.2% + 0.2% (not for foreign / ≥60). Ceiling RM6,000.')}</li>
         <li>${L('SKBBK / Lindung 24 Jam: 0.75% pekerja sahaja (wajib untuk asing; warganegara boleh tarik diri di profil pekerja).', 'SKBBK / Lindung 24 Jam: 0.75% employee only (mandatory for foreign staff; locals can opt out in the staff profile).')}</li>
-      </ul>
+      </ul></details>
     </div>
     <div class="table-wrap ${P.statMode === 'percent' ? '' : 'hide'}" id="pModePct" style="margin-top:.6rem"><table>
       <thead><tr><th></th><th>${L('Pekerja (%)', 'Employee (%)')}</th><th>${L('Majikan (%)', 'Employer (%)')}</th></tr></thead>
@@ -3004,12 +3024,14 @@ function drawPaySettings() {
 
 
   $('#pMode').onchange = (e) => { $('#pModeTable').classList.toggle('hide', e.target.value === 'percent'); $('#pModePct').classList.toggle('hide', e.target.value !== 'percent'); };
+  $('#srReset') && ($('#srReset').onclick = () => $$('[data-sr]').forEach(i => { i.value = STAT_RATES[i.dataset.sr] ?? ''; }));
   $('#pSave').onclick = async (e) => {
     const v = (id) => Number($('#' + id).value || 0);
     busy(e.currentTarget, true);
     try {
       await updateDoc(cRef(), {
         payroll: {
+          statRates: Object.fromEntries($$('[data-sr]').map(i => [i.dataset.sr, i.value === '' ? '' : Number(i.value)])),
           statMode: $('#pMode').value, epfEe: v('pEpfEe'), epfEr: v('pEpfEr'), socsoEe: v('pSoEe'), socsoEr: v('pSoEr'), eisEe: v('pEiEe'), eisEr: v('pEiEr'),
           otInEpf: $('#pOtEpf').checked, otInSocso: $('#pOtSo').checked,
           otherAllowEpf: $('#pOaEpf').checked, otherAllowSocso: $('#pOaSo').checked,
