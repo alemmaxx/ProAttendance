@@ -626,10 +626,10 @@ function upcomingHtml() {
       : info.type === 'off' ? `<span class="badge">${L('Rehat', 'Rest')}</span>`
       : info.type === 'holiday' && !info.shift ? `<span class="badge b-info">${esc(info.holiday)}</span>`
       : `<span class="badge b-brand">${esc(shiftLabel(info.shift))}</span>`;
-    rows.push(`<div class="set-row" data-plan="${d}" style="cursor:pointer"><div><b>${i === 0 ? L('Hari ini', 'Today') : dayName(dt.getDay())}</b>, ${fmtDate(d, { day: 'numeric', month: 'short' })}
+    rows.push(`<div class="set-row" data-plan="${d}" style="cursor:pointer"><div style="flex:1;min-width:0"><div class="row between" style="flex-wrap:nowrap;gap:8px"><span style="min-width:0"><b>${i === 0 ? L('Hari ini', 'Today') : dayName(dt.getDay())}</b>, ${fmtDate(d, { day: 'numeric', month: 'short' })}</span>${lbl}</div>
       ${planList(d).map((x, k) => `<div class="pl-item xs"><span>📍 ${esc(x)}</span><button type="button" class="pl-del" data-pldel="${d}|${k}" aria-label="${L('Padam', 'Delete')}">✕</button></div>`).join('')}
       <div class="xs muted">+ ${planList(d).length ? L('Tambah tempat lain', 'Add another place') : L('Ke mana hari ini?', 'Where to?')}</div>
-      ${i === 0 ? `<div class="here-line xs" id="hereLine"><span class="muted">📡 ${L('Mencari lokasi semasa…', 'Finding current location…')}</span></div>` : ''}</div>${lbl}</div>`);
+      ${i === 0 ? `<div class="here-line xs" id="hereLine"><span class="muted">📡 ${L('Mencari lokasi semasa…', 'Finding current location…')}</span></div>` : ''}</div></div>`);
   }
   return `<div class="card"><h3>${L('Jadual & catatan', 'Schedule & notes')}</h3>${rows.join('')}</div>`;
 }

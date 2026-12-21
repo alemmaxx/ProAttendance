@@ -509,15 +509,15 @@ function viewDashboard() {
       <button class="btn btn-soft btn-sm" data-goto="reports">${icon('chart', 16)} ${L('Laporan', 'Reports')}</button></div>
     </div>
     <div class="stats" id="dStats"></div>
-    <div class="grid2" style="gap:1rem;align-items:start">
+    <div class="cgrid" style="align-items:start">
       <div class="card"><div class="card-head"><h3>${L('Aktiviti terkini', 'Latest activity')}</h3></div><div id="dAct"></div></div>
       <div class="card"><div class="card-head"><h3>${L('Belum hadir', 'Not yet in')}</h3></div><div id="dAbs"></div></div>
     </div>
-    <div class="grid2" style="gap:1rem;align-items:start;margin-top:1rem">
+    <div class="cgrid" style="align-items:start;margin-top:1rem">
       <div class="card"><h3>${L('Kehadiran 14 hari', 'Attendance, last 14 days')}</h3><div id="dTrend"><div class="loader" style="min-height:100px"><span class="spin"></span></div></div></div>
       <div class="card"><h3>${L('Peringatan', 'Reminders')}</h3><div id="dRem"><div class="loader" style="min-height:100px"><span class="spin"></span></div></div></div>
     </div>
-    <div class="grid2" style="gap:1rem;align-items:start;margin-top:1rem">
+    <div class="cgrid" style="align-items:start;margin-top:1rem">
       <div class="card"><h3>${L('Kehadiran terbaik bulan ini', 'Best attendance this month')}</h3><div id="dRank"></div></div>
       <div class="card"><h3>${L('Ramalan kakitangan 14 hari', 'Staffing forecast, 14 days')}</h3><div id="dFc"></div></div>
     </div>`;
@@ -640,7 +640,7 @@ function renderWorkerList() {
     box.innerHTML = `<div class="empty">${L('Belum ada pekerja. Tekan "Tambah Pekerja" untuk mula.', 'No staff yet. Tap "Add Staff" to start.')}</div>`;
     return;
   }
-  const locName = id => S.locations.find(l => l.id === id)?.name || L('Mana-mana', 'Any');
+  const locName = id => S.locations.find(l => l.id === id)?.name || L('Mana\u2011mana', 'Any');
   box.innerHTML = `<div class="table-wrap"><table>
     <thead><tr><th>ID</th><th>${L('Nama', 'Name')}</th><th>${L('Jawatan', 'Position')}</th><th>${L('Lokasi', 'Location')}</th><th>${L('Status', 'Status')}</th><th></th></tr></thead>
     <tbody>${list.map(w => `<tr>
@@ -2173,7 +2173,7 @@ async function drawPayMgmt() {
       <div class="stat warn"><div class="n" style="font-size:1.15rem">${money(cur.ot)}</div><div class="t">OT · ${cur.otHrs} ${L('jam', 'hrs')} ${delta(cur.ot, prev.ot)}</div></div>
       <div class="stat"><div class="n">${cur.n}</div><div class="t">${L('Pekerja dibayar', 'Staff paid')} · ${L('purata kos', 'avg cost')} ${money(cur.n ? cur.cost / cur.n : 0)}</div></div>
     </div>
-    <div class="grid2" style="gap:1rem;align-items:start">
+    <div class="cgrid" style="align-items:start">
       <div class="card"><h3>${L('Pecahan kos', 'Cost breakdown')}</h3>
         <div class="table-wrap"><table><thead><tr><th></th><th class="right">${esc(periodLabel(per))}</th><th class="right">${esc(periodLabel(prevPer))}</th><th class="right">%</th></tr></thead><tbody>
           ${row(L('Gaji asas', 'Basic pay'), cur.basic, prev.basic)}${row(L('Elaun', 'Allowances'), cur.allow, prev.allow)}${row('OT', cur.ot, prev.ot)}
@@ -2190,7 +2190,7 @@ async function drawPayMgmt() {
           <div class="mg-l">${t.p.slice(5)}/${t.p.slice(2, 4)}</div></div>`).join('')}</div>
         <div class="row xs muted" style="margin-top:.4rem"><span><span class="mg-key"></span> ${L('Kos majikan', 'Employer cost')}</span><span><span class="mg-key ot"></span> ${L('bahagian OT', 'OT portion')}</span></div></div>
     </div>
-    <div class="grid2" style="gap:1rem;align-items:start">
+    <div class="cgrid" style="align-items:start">
       <div class="card"><h3>${L('Ikut jabatan', 'By department')}</h3>
         ${depRows.length ? `<div class="table-wrap"><table><thead><tr><th>${L('Jabatan', 'Department')}</th><th class="right">${L('Pekerja', 'Staff')}</th><th class="right">${L('Kasar', 'Gross')}</th><th class="right">OT</th><th class="right">${L('Kos majikan', 'Employer cost')}</th><th class="right">%</th></tr></thead><tbody>
           ${depRows.map(d => `<tr><td>${esc(d.k)}</td><td class="right">${d.b.n}</td><td class="right">${money(d.b.gross)}</td><td class="right">${money(d.b.ot)}</td><td class="right bold">${money(d.b.cost)}</td><td class="right">${cur.cost ? ((d.b.cost / cur.cost) * 100).toFixed(1) : 0}%</td></tr>`).join('')}</tbody></table></div>` : `<div class="empty">-</div>`}</div>
@@ -2794,8 +2794,9 @@ function drawPaySettings() {
     <div id="pModeTable" class="${P.statMode === 'percent' ? 'hide' : ''}">
       <p class="small muted">${L('Kadar semasa (ubah bila kerajaan menukar kadar). Julat & pembundaran ikut jadual rasmi.', 'Current rates (change when the government updates them). Bands & rounding follow the official tables.')}</p>
       ${(() => { const R = { ...STAT_RATES, ...(P.statRates || {}) }; const n = (k, step = '0.01') => `<input class="input" type="number" step="${step}" min="0" data-sr="${k}" value="${R[k] ?? ''}" style="max-width:110px">`;
-        return `<div class="table-wrap"><table><thead><tr><th></th><th>${L('Pekerja (%)', 'Employee (%)')}</th><th>${L('Majikan (%)', 'Employer (%)')}</th></tr></thead><tbody>
-          <tr><td>${L('KWSP', 'EPF')} (${L('gaji ≤', 'pay ≤')} RM${n('epfErLimit', '1').replace('max-width:110px', 'max-width:90px;display:inline-block')})</td><td>${n('epfEe')}</td><td>${n('epfErLow')}</td></tr>
+        return `<div class="table-wrap"><table class="rate-tbl"><thead><tr><th></th><th>${L('Pekerja (%)', 'Employee (%)')}</th><th>${L('Majikan (%)', 'Employer (%)')}</th></tr></thead><tbody>
+          <tr><td>${L('Had gaji KWSP (RM)', 'EPF pay limit (RM)')}</td><td colspan="2">${n('epfErLimit', '1')}</td></tr>
+          <tr><td>${L('KWSP (gaji ≤ had)', 'EPF (pay ≤ limit)')}</td><td>${n('epfEe')}</td><td>${n('epfErLow')}</td></tr>
           <tr><td>${L('KWSP', 'EPF')} (${L('gaji lebih', 'pay above')})</td><td class="muted small">${L('sama', 'same')}</td><td>${n('epfErHigh')}</td></tr>
           <tr><td>${L('KWSP — umur ≥60', 'EPF — age ≥60')}</td><td>${n('epf60Ee')}</td><td>${n('epf60Er')}</td></tr>
           <tr><td>${L('KWSP — pekerja asing', 'EPF — foreign staff')}</td><td>${n('epfFgnEe')}</td><td>${n('epfFgnEr')}</td></tr>
@@ -3122,7 +3123,7 @@ async function dashExtras() {
     const anniv = active.filter(w => (w.startDate || '').slice(5, 7) === m && w.startDate.slice(0, 4) < t.slice(0, 4));
     const exp = files ? files.docs.map(d => d.data()).filter(f => f.expiry && wById[f.workerId]).sort((a, b) => a.expiry.localeCompare(b.expiry)) : [];
     const items = [
-      ...(S.todayPlans || []).map(p => `<div class="set-row"><span>📍 ${esc(p.name)}</span><span class="small" style="color:var(--gold)">${esc(p.note)}</span></div>`),
+      ...(S.todayPlans || []).map(p => `<div class="set-row"><span>📍 ${esc(p.name)}</span><span class="small right" style="color:var(--gold)">${esc(p.note).replace(/\n+/g, '<br>')}</span></div>`),
       ...exp.map(f => `<div class="set-row"><span>📄 ${esc(f.title)} · ${esc(wById[f.workerId].name)}</span><span class="badge ${f.expiry < t ? 'b-bad' : 'b-warn'}">${f.expiry < t ? L('Tamat', 'Expired') : L('Tamat', 'Expires')} ${fmtDate(f.expiry)}</span></div>`),
       ...bdays.map(w => `<div class="set-row"><span>🎂 ${esc(w.name)}</span><span class="small">${fmtDate(w.dob, { day: 'numeric', month: 'short' })}</span></div>`),
       ...anniv.map(w => `<div class="set-row"><span>🎉 ${esc(w.name)}</span><span class="small">${Number(t.slice(0, 4)) - Number(w.startDate.slice(0, 4))} ${L('tahun berkhidmat', 'years of service')}</span></div>`)
