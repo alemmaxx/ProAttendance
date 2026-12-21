@@ -237,7 +237,7 @@ async function viewPlans() {
     <button class="btn btn-primary" id="sv" style="margin-top:.8rem">${L('Simpan', 'Save')}</button>
   </div>`;
   $('#sv').onclick = async (e) => {
-    busy(e.currentTarget, true);
+    busy((e.__b = e.currentTarget), true);
     try {
       await setDoc(doc(db, 'config', 'plans'), {
         trialDays: Math.round(Number($('#td').value || 0)), monthly: Number($('#pm').value || 0),
@@ -246,7 +246,7 @@ async function viewPlans() {
       }, { merge: true });
       toast(L('Disimpan.', 'Saved.'));
     } catch (err) { toast(authErr(err), 'bad'); }
-    finally { busy(e.currentTarget, false); }
+    finally { busy(e.__b || e.currentTarget, false); }
   };
 }
 
@@ -383,7 +383,7 @@ async function viewPromos() {
     const type = $('#ptype').value, value = Number($('#pval').value || 0), n = Math.min(200, Number($('#pn').value || 1));
     const pre = $('#ppre').value.toUpperCase().replace(/[^A-Z0-9]/g, '');
     if (!(value > 0) || (type === 'percent' && value > 100)) return toast(L('Nilai tidak sah.', 'Invalid value.'), 'warn');
-    busy(e.currentTarget, true);
+    busy((e.__b = e.currentTarget), true);
     try {
       const b = writeBatch(db);
       for (let i = 0; i < n; i++) {
@@ -392,7 +392,7 @@ async function viewPromos() {
       }
       await b.commit();
       toast(L('Kod dijana.', 'Codes generated.')); viewPromos();
-    } catch (err) { toast(authErr(err), 'bad'); busy(e.currentTarget, false); }
+    } catch (err) { toast(authErr(err), 'bad'); busy(e.__b || e.currentTarget, false); }
   };
   $('#pcopy').onclick = () => copyText(list.filter(p => !p.used).map(p => `${p.code} (${p.type === 'days' ? '+' + p.value + ' hari' : '-' + p.value + '%'})`).join('\n'));
   $$('[data-pdel]').forEach(b => b.onclick = async () => { if (await confirmBox(L('Padam kod ini?', 'Delete this code?'))) { await deleteDoc(doc(db, 'promos', b.dataset.pdel)); viewPromos(); } });

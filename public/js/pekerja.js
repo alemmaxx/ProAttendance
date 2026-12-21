@@ -1539,7 +1539,7 @@ function journeyForm(cl, j = {}, idx = null, after) {
   });
   $('#jAddPt', el).onclick = () => { syncPts(); pts.splice(pts.length - 1, 0, { n: '', lat: null, lng: null }); drawPts(); };
   $('#jTrail', el).onclick = async (e) => {
-    const d = $('#jd', el).value; busy(e.currentTarget, true);
+    const d = $('#jd', el).value; busy((e.__b = e.currentTarget), true);
     try {
       const tr = (await loadTrail(d)).filter(p => p.lat != null);
       // Buang titik berturutan dalam 100 m
@@ -1548,7 +1548,7 @@ function journeyForm(cl, j = {}, idx = null, after) {
       pts = out.map(p => ({ n: p.n || `${p.lat.toFixed(4)}, ${p.lng.toFixed(4)}`, lat: p.lat, lng: p.lng }));
       drawPts(); calc();
       toast(L(`${out.length} titik diisi. Semak & buang yang bukan urusan kerja.`, `${out.length} points filled. Check & remove any that aren't work trips.`));
-    } finally { busy(e.currentTarget, false); }
+    } finally { busy(e.__b || e.currentTarget, false); }
   };
   $('#jRt', el).onchange = calc;
   $('#jMan', el).onchange = (e) => { manual = e.target.checked; $('#jKmIn', el).classList.toggle('hide', !manual); calc(); upd(); };

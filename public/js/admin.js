@@ -1307,11 +1307,11 @@ function viewNews() {
   $('#nsend').onclick = async (e) => {
     const title = $('#nt').value.trim(), body = $('#nbd').value.trim();
     if (!title) return toast(L('Sila isi tajuk.', 'Please enter a title.'), 'warn');
-    busy(e.currentTarget, true);
+    busy((e.__b = e.currentTarget), true);
     const options = $('#nopt').value.split('\n').map(x => x.trim()).filter(Boolean).slice(0, 10);
     try { await addDoc(sub('announcements'), { title, body, options, createdAt: serverTimestamp(), by: S.user.email || '' }); $('#nt').value = ''; $('#nbd').value = ''; $('#nopt').value = ''; logAct('announcement.create', title); toast(L('Pengumuman dihantar.', 'Announcement posted.')); }
     catch (err) { toast(authErr(err), 'bad'); }
-    finally { busy(e.currentTarget, false); }
+    finally { busy(e.__b || e.currentTarget, false); }
   };
   S.viewUnsub = onSnapshot(query(sub('announcements'), orderBy('createdAt', 'desc'), limit(50)), s => {
     $('#nlist').innerHTML = s.empty ? `<div class="empty">${L('Tiada pengumuman.', 'No announcements.')}</div>` : s.docs.map(d => {
@@ -1488,7 +1488,7 @@ function viewSettings() {
     const name = $('#sName').value.trim();
     if (!name) return toast(L('Nama syarikat diperlukan.', 'Company name required.'), 'warn');
     const color = $('#sColor').value;
-    busy(e.currentTarget, true);
+    busy((e.__b = e.currentTarget), true);
     try {
       const b = writeBatch(db);
       b.update(cRef(), { name, logo, color, stamp, ssm: $('#sSsm').value.trim(), epfEmp: $('#sEpfE').value.trim(), socsoEmp: $('#sSocE').value.trim().toUpperCase(), taxEmp: $('#sTaxE').value.trim(), taxEmpHq: $('#sTaxHq').value.trim(), phone: $('#sPhone').value.trim(), fax: $('#sFax').value.trim(), email: $('#sEmail').value.trim(), address: $('#sAddr').value.trim() });
@@ -1497,10 +1497,10 @@ function viewSettings() {
       logAct('settings.profile', name);
       toast(L('Profil disimpan.', 'Profile saved.'));
     } catch (err) { toast(authErr(err), 'bad'); }
-    finally { busy(e.currentTarget, false); }
+    finally { busy(e.__b || e.currentTarget, false); }
   };
   $('#saveWork').onclick = async (e) => {
-    busy(e.currentTarget, true);
+    busy((e.__b = e.currentTarget), true);
     try {
       await updateDoc(cRef(), {
         'settings.workStart': $('#wS').value || '09:00', 'settings.workEnd': $('#wE').value || '18:00',
@@ -1514,7 +1514,7 @@ function viewSettings() {
       logAct('settings.work');
       toast(L('Tetapan disimpan.', 'Settings saved.'));
     } catch (err) { toast(authErr(err), 'bad'); }
-    finally { busy(e.currentTarget, false); }
+    finally { busy(e.__b || e.currentTarget, false); }
   };
   const drawDepts = () => {
     const d = S.company.departments || [];
@@ -1551,19 +1551,19 @@ function viewSettings() {
       id: r.dataset.id || ('t' + Math.random().toString(36).slice(2, 8)),
       name: $('[data-k="name"]', r).value.trim(), days: Number($('[data-k="days"]', r).value || 0), paid: $('[data-k="paid"]', r).checked
     })).filter(x => x.name);
-    busy(e.currentTarget, true);
+    busy((e.__b = e.currentTarget), true);
     try { await updateDoc(cRef(), { leaveTypes: rows }); toast(L('Jenis cuti disimpan.', 'Leave types saved.')); viewSettings(); }
-    catch (err) { toast(authErr(err), 'bad'); busy(e.currentTarget, false); }
+    catch (err) { toast(authErr(err), 'bad'); busy(e.__b || e.currentTarget, false); }
   };
   // Pro-rata & bawa ke hadapan
   $('#lvSave').onclick = async (e) => {
-    busy(e.currentTarget, true);
+    busy((e.__b = e.currentTarget), true);
     try { await updateDoc(cRef(), { 'settings.leaveProrata': $('#lvPr').checked, 'settings.carryMax': Number($('#lvCarryMax').value || 0) }); toast(L('Disimpan.', 'Saved.')); }
-    catch (err) { toast(authErr(err), 'bad'); } finally { busy(e.currentTarget, false); }
+    catch (err) { toast(authErr(err), 'bad'); } finally { busy(e.__b || e.currentTarget, false); }
   };
   $('#lvCarry').onclick = async (e) => {
     const Y = new Date().getFullYear(), max = Number($('#lvCarryMax').value || 0);
-    busy(e.currentTarget, true);
+    busy((e.__b = e.currentTarget), true);
     try {
       const s = await getDocs(query(sub('requests'), where('kind', '==', 'leave')));
       const prev = s.docs.map(d => d.data()).filter(r => r.status === 'approved' && String(r.from || '').startsWith(String(Y - 1)));
@@ -1572,7 +1572,7 @@ function viewSettings() {
         const left = Math.max(0, b ? b.left : 0);
         return { w, left, carry: Math.min(max, left) };
       });
-      busy(e.currentTarget, false);
+      busy(e.__b || e.currentTarget, false);
       modal({
         title: L(`Baki cuti tahunan dibawa ke ${Y}`, `Annual leave carried into ${Y}`), wide: true,
         body: `<p class="small muted">${L(`Baki cuti tahunan ${Y - 1} setiap pekerja, dihadkan kepada ${max} hari.`, `Each staff member's unused ${Y - 1} annual leave, capped at ${max} days.`)}</p>
@@ -1584,7 +1584,7 @@ function viewSettings() {
           await b.commit(); logAct('leave.carry', `${Y}`); toast(L('Baki bawa ke hadapan disimpan.', 'Carry-forward saved.'));
         } }]
       });
-    } catch (err) { toast(authErr(err), 'bad'); busy(e.currentTarget, false); }
+    } catch (err) { toast(authErr(err), 'bad'); busy(e.__b || e.currentTarget, false); }
   };
 
   // Cuti umum
@@ -1602,10 +1602,10 @@ function viewSettings() {
     toast(L('Disalin. Semak tarikh cuti agama, kemudian tekan Simpan.', 'Copied. Check religious holiday dates, then press Save.'), 'warn', 5000);
   };
   $('#holSave').onclick = async (e) => {
-    busy(e.currentTarget, true);
+    busy((e.__b = e.currentTarget), true);
     try { await updateDoc(cRef(), { holidays: readHol() }); toast(L('Cuti umum disimpan.', 'Holidays saved.')); }
     catch (err) { toast(authErr(err), 'bad'); }
-    finally { busy(e.currentTarget, false); }
+    finally { busy(e.__b || e.currentTarget, false); }
   };
   // Kadar OT
 }
@@ -1653,13 +1653,13 @@ async function viewBilling() {
   renderPlans($('#bPlans'));
   $('#promoBtn').onclick = async (e) => {
     const code = $('#promoIn').value.trim().toUpperCase(); if (!code) return;
-    busy(e.currentTarget, true);
+    busy((e.__b = e.currentTarget), true);
     try {
       const r = await call('pa_redeemPromo', { code });
       if (r.type === 'days') { toast(L(`Berjaya! Langganan dilanjutkan ${r.value} hari.`, `Done! Subscription extended by ${r.value} days.`)); logAct('promo.redeem', code); }
       else { S.promo = { code, value: r.value }; toast(L(`Diskaun ${r.value}% akan digunakan semasa bayaran.`, `${r.value}% discount will apply at payment.`)); viewBilling(); }
     } catch (err) { toast(err.message || String(err), 'bad', 5000); }
-    finally { busy(e.currentTarget, false); }
+    finally { busy(e.__b || e.currentTarget, false); }
   };
   try {
     const s = await getDocs(query(collection(db, 'payments'), where('cid', '==', S.cid)));
@@ -1770,10 +1770,10 @@ function drawShiftTpl() {
       grace: Number($('[data-k="grace"]', r).value || 0),
       bStart: $('[data-k="bStart"]', r).value || '', bEnd: $('[data-k="bEnd"]', r).value || ''
     })).filter(x => x.name && x.start && x.end);
-    busy(e.currentTarget, true);
+    busy((e.__b = e.currentTarget), true);
     try { await updateDoc(cRef(), { shiftTemplates: rows }); toast(L('Templat syif disimpan.', 'Shift templates saved.')); }
     catch (err) { toast(authErr(err), 'bad'); }
-    finally { busy(e.currentTarget, false); }
+    finally { busy(e.__b || e.currentTarget, false); }
   };
 }
 
@@ -1863,7 +1863,7 @@ async function drawWeek() {
   });
   $('#wkCopy').onclick = async (e) => {
     if (!await confirmBox(L('Salin jadual minggu lepas ke minggu ini? Jadual sedia ada akan ditulis ganti.', "Copy last week's roster to this week? Existing entries will be overwritten."))) return;
-    busy(e.currentTarget, true);
+    busy((e.__b = e.currentTarget), true);
     try {
       const prev = await loadRoster(db, S.cid, addDays(from, -7), addDays(from, -1));
       const b = writeBatch(db);
@@ -1874,7 +1874,7 @@ async function drawWeek() {
       await b.commit();
       toast(L('Jadual disalin.', 'Roster copied.'));
       drawWeek();
-    } catch (err) { toast(authErr(err), 'bad'); busy(e.currentTarget, false); }
+    } catch (err) { toast(authErr(err), 'bad'); busy(e.__b || e.currentTarget, false); }
   };
   $('#wkClear').onclick = async () => {
     if (!await confirmBox(L('Kosongkan semua jadual minggu ini? Semua pekerja akan ikut syif biasa.', "Clear this week's roster? Everyone goes back to their default shift."))) return;
@@ -2943,9 +2943,9 @@ function drawPaySettings() {
   $('#sdAdd').onclick = () => { sdList.push({ key: 'c' + Date.now().toString(36), name: '', method: 'fixed', value: 0, base: 'basic' }); sdDraw(); };
   $('#sdSave').onclick = async (e) => {
     const list = sdList.filter(d => String(d.name || '').trim()).map(d => ({ key: d.key, name: String(d.name).trim(), method: d.method === 'percent' ? 'percent' : 'fixed', value: Number(d.value || 0), base: d.base === 'gross' ? 'gross' : 'basic' }));
-    busy(e.currentTarget, true);
+    busy((e.__b = e.currentTarget), true);
     try { await updateDoc(cRef(), { stdDed: list }); S.company.stdDed = list; logAct('finance.stdDed'); toast(L('Disimpan.', 'Saved.')); }
-    catch (err) { toast(authErr(err), 'bad'); } finally { busy(e.currentTarget, false); }
+    catch (err) { toast(authErr(err), 'bad'); } finally { busy(e.__b || e.currentTarget, false); }
   };
   $('#pcbSave').onclick = async (e) => {
     const map = {};
@@ -2954,9 +2954,9 @@ function drawPaySettings() {
       if (cfg.mode === 'auto') map[id] = { ...cfg, mode: 'auto', amount: amt || 0 };
       else if (amt > 0) map[id] = amt;
     });
-    busy(e.currentTarget, true);
+    busy((e.__b = e.currentTarget), true);
     try { await updateDoc(cRef(), { pcbMap: map }); S.company.pcbMap = map; logAct('finance.pcb'); toast(L('PCB disimpan. Jana semula draf gaji untuk guna tetapan baharu.', 'PCB saved. Regenerate payroll drafts to apply the new settings.')); }
-    catch (err) { toast(authErr(err), 'bad'); } finally { busy(e.currentTarget, false); }
+    catch (err) { toast(authErr(err), 'bad'); } finally { busy(e.__b || e.currentTarget, false); }
   };
   // Senarai elaun = templat syarikat + semua elaun dalam profil pekerja
   const key = (n) => String(n || '').trim().toLowerCase();
@@ -2984,31 +2984,31 @@ function drawPaySettings() {
   $('#alAdd').onclick = () => { const n = $('#alNew').value.trim(); if (!n || alMap.has(key(n))) return; alMap.set(key(n), { name: n, amount: 0, type: 'monthly', epf: true, socso: true, users: 0, total: 0 }); $('#alNew').value = ''; drawAl(); };
   $('#tplSave').onclick = async (e) => {
     const list = [...alMap.values()].map(({ name, amount, type, epf, socso }) => ({ name, amount: Number(amount || 0), type: type || 'monthly', epf: !!epf, socso: !!socso }));
-    busy(e.currentTarget, true);
+    busy((e.__b = e.currentTarget), true);
     try {
       await updateDoc(cRef(), { allowanceTemplates: list }); S.company.allowanceTemplates = list;
       alMap.forEach(o => { delete o.isNew; }); drawAl();
       logAct('finance.allowances'); toast(L('Disimpan. Gaji akan dikira ikut tetapan ini.', 'Saved. Payroll will follow these settings.'));
     } catch (err) { toast(authErr(err), 'bad'); }
-    finally { busy(e.currentTarget, false); }
+    finally { busy(e.__b || e.currentTarget, false); }
   };
   $('#otSave').onclick = async (e) => {
-    busy(e.currentTarget, true);
+    busy((e.__b = e.currentTarget), true);
     try {
       await updateDoc(cRef(), { otRates: { normal: Number($('#otN').value || 0), rest: Number($('#otR').value || 0), holiday: Number($('#otH').value || 0) } });
       toast(L('Kadar OT disimpan.', 'OT rates saved.'));
     } catch (err) { toast(authErr(err), 'bad'); }
-    finally { busy(e.currentTarget, false); }
+    finally { busy(e.__b || e.currentTarget, false); }
   };
   // Kadar tuntutan & projek
   $('#crSave').onclick = async (e) => {
     const v = (id) => Number($('#' + id).value || 0);
-    busy(e.currentTarget, true);
+    busy((e.__b = e.currentTarget), true);
     try {
       await updateDoc(cRef(), { claimRates: { km: v('crKm'), outstation: v('crOut'), overnight: v('crOver'), offset: v('crOff'), sst: v('crSst') } });
       logAct('settings.claimRates'); toast(L('Kadar disimpan.', 'Rates saved.'));
     } catch (err) { toast(authErr(err), 'bad'); }
-    finally { busy(e.currentTarget, false); }
+    finally { busy(e.__b || e.currentTarget, false); }
   };
   const drawPrj = () => {
     const d = S.company.projects || [];
@@ -3027,7 +3027,7 @@ function drawPaySettings() {
   $('#srReset') && ($('#srReset').onclick = () => $$('[data-sr]').forEach(i => { i.value = STAT_RATES[i.dataset.sr] ?? ''; }));
   $('#pSave').onclick = async (e) => {
     const v = (id) => Number($('#' + id).value || 0);
-    busy(e.currentTarget, true);
+    busy((e.__b = e.currentTarget), true);
     try {
       await updateDoc(cRef(), {
         payroll: {
@@ -3043,7 +3043,7 @@ function drawPaySettings() {
       });
       toast(L('Tetapan gaji disimpan.', 'Payroll settings saved.'));
     } catch (err) { toast(authErr(err), 'bad'); }
-    finally { busy(e.currentTarget, false); }
+    finally { busy(e.__b || e.currentTarget, false); }
   };
 }
 
@@ -3174,7 +3174,7 @@ async function viewTasks() {
     const title = $('#tkT').value.trim(), date = $('#tkD').value, sel = $('#tkW').value;
     if (!title || !date) return toast(L('Sila isi tugasan dan tarikh.', 'Please fill in task and date.'), 'warn');
     const targets = sel === '__all' ? active : active.filter(w => w.id === sel);
-    busy(e.currentTarget, true);
+    busy((e.__b = e.currentTarget), true);
     try {
       await commitOps(targets.filter(w => w.uid).map(w => (b) => b.set(doc(sub('tasks')), {
         uid: w.uid, workerId: w.id, name: w.name, title, note: $('#tkN').value.trim(), date, status: 'open', createdAt: serverTimestamp(), by: S.user.email || ''
@@ -3183,7 +3183,7 @@ async function viewTasks() {
       toast(L('Tugasan diberi.', 'Task assigned.')); $('#tkT').value = ''; $('#tkN').value = '';
       S.taskDate = date; $('#tkF').value = date; drawTasks();
     } catch (err) { toast(authErr(err), 'bad'); }
-    finally { busy(e.currentTarget, false); }
+    finally { busy(e.__b || e.currentTarget, false); }
   };
   drawTasks();
 }
@@ -3269,12 +3269,12 @@ async function viewHR() {
     finally { busy(b, false); }
   });
   $('#exSave').onclick = async (e) => {
-    busy(e.currentTarget, true);
+    busy((e.__b = e.currentTarget), true);
     try {
       await setDoc(hrRef, { exit: { type: $('#exType').value, notice: $('#exNotice').value, lastDay: $('#exLast').value, note: $('#exNote').value.trim() } }, { merge: true });
       logAct('hr.exit', w.id); toast(L('Disimpan.', 'Saved.'));
     } catch (err) { toast(authErr(err), 'bad'); }
-    finally { busy(e.currentTarget, false); }
+    finally { busy(e.__b || e.currentTarget, false); }
   };
   $('#fAdd').onclick = () => {
     let img = null;
@@ -3674,8 +3674,8 @@ async function viewClaims() {
   $('#clF').onchange = draw;
   $('#clX').onclick = (e) => {
     if (!list.length) return toast(L('Tiada tuntutan untuk bulan ini.', 'No claims for this month.'), 'warn');
-    busy(e.currentTarget, true);
-    claimSummaryExcel(S.company, list, S.clMonth).catch(() => toast(L('Gagal muat modul Excel. Semak internet.', 'Could not load the Excel module. Check your connection.'), 'warn')).finally(() => busy(e.currentTarget, false));
+    busy((e.__b = e.currentTarget), true);
+    claimSummaryExcel(S.company, list, S.clMonth).catch(() => toast(L('Gagal muat modul Excel. Semak internet.', 'Could not load the Excel module. Check your connection.'), 'warn')).finally(() => busy(e.__b || e.currentTarget, false));
   };
   draw();
 }
@@ -3732,7 +3732,7 @@ function openClaimAdmin(cl, after) {
     ]
   });
   $('#cDoc', m.el).onclick = async () => { const f = await claimFiles(cl); openPrint(claimDocHtml(S.company, cl, f), false) || toast(L('Benarkan pop-up.', 'Allow pop-ups.'), 'warn'); };
-  $('#cXl', m.el).onclick = (e) => { busy(e.currentTarget, true); claimExcel(S.company, cl).catch(() => toast(L('Gagal muat modul Excel. Semak internet.', 'Could not load the Excel module. Check your connection.'), 'warn')).finally(() => busy(e.currentTarget, false)); };
+  $('#cXl', m.el).onclick = (e) => { busy((e.__b = e.currentTarget), true); claimExcel(S.company, cl).catch(() => toast(L('Gagal muat modul Excel. Semak internet.', 'Could not load the Excel module. Check your connection.'), 'warn')).finally(() => busy(e.__b || e.currentTarget, false)); };
   const decideClaim = (ok) => ok === 'check' ? modal({
     title: L('Semak tuntutan', 'Check claim'),
     body: `<p class="small">${esc(cl.name)} · ${esc(cl.month)} · <b>${money(X.reimbursement)}</b></p>

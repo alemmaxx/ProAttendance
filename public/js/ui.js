@@ -104,10 +104,17 @@ export function confirmBox(msg, okLabel) {
   });
 }
 
+// Butang sedang memproses. Nota: selepas await, e.currentTarget menjadi null — busy(null, false)
+// akan memulihkan semua butang yang masih berputar supaya tiada butang "loading" tersangkut.
+const BUSY = new Set();
 export function busy(btn, on, label) {
-  if (!btn) return;
-  if (on) { btn.dataset.lbl = btn.innerHTML; btn.disabled = true; btn.innerHTML = `<span class="spin"></span> ${label || ''}`; }
-  else { btn.disabled = false; if (btn.dataset.lbl) btn.innerHTML = btn.dataset.lbl; }
+  if (!btn) { if (!on) { [...BUSY].forEach(b => busy(b, false)); } return; }
+  if (on) {
+    if (BUSY.has(btn)) return;
+    BUSY.add(btn); btn.dataset.lbl = btn.innerHTML; btn.disabled = true; btn.innerHTML = `<span class="spin"></span> ${label || ''}`;
+  } else {
+    BUSY.delete(btn); btn.disabled = false; if (btn.dataset.lbl !== undefined) { btn.innerHTML = btn.dataset.lbl; delete btn.dataset.lbl; }
+  }
 }
 
 // ---------- Tarikh & masa ----------
