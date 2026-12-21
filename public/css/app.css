@@ -362,3 +362,9 @@ td .thumb{width:40px;height:40px;border-radius:10px;object-fit:cover;cursor:poin
 .mg-l{font-size:10px;color:var(--muted);margin-top:4px}
 .mg-key{display:inline-block;width:10px;height:10px;border-radius:3px;background:var(--gold);vertical-align:middle}
 .mg-key.ot{background:rgba(245,158,11,.9)}
+
+.sd-row{display:grid;grid-template-columns:minmax(0,1.4fr) 70px 100px minmax(0,1.2fr) 44px;gap:6px;align-items:center;margin-bottom:6px}
+.sd-row .icon-btn{width:44px;height:44px}
+@media(max-width:560px){.sd-row{grid-template-columns:minmax(0,1fr) 64px 84px 44px}.sd-row [data-f="base"]{grid-column:1/-2}}
+.sd-pick{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:6px;margin-bottom:.5rem}
+.sd-p{display:grid;grid-template-columns:minmax(0,1fr) 96px;gap:6px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:6px 8px}

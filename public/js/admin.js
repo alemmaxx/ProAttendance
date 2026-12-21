@@ -23,7 +23,7 @@ import {
   REQ_LABEL, STATUS_BADGE, countLeaveDays, submitAutoOT
 } from './sched.js';
 import {
-  computeItem, applyStatutory, totals, payrollSettings, periodRange, periodLabel, payslipHtml, openPrint, r2, MIN_WAGE
+  computeItem, applyStatutory, totals, payrollSettings, periodRange, periodLabel, payslipHtml, openPrint, r2, MIN_WAGE, stdDedList
 } from './payroll.js';
 import { pushAvailable, enablePush, refreshPush } from './push.js';
 import { computeClaim, claimRates, CLAIM_RATE_DEFAULTS, claimDocHtml, claimExcel, claimSummaryExcel, statusBadge as claimBadge, claimTimeline } from './claims.js';
@@ -778,6 +778,13 @@ function workerForm(w) {
           <option value="">${L('+ Dari templat…', '+ From template…')}</option>${tpls.map((t, i) => `<option value="${i}">${esc(t.name)}${t.amount ? ` (${money(t.amount)})` : ""}</option>`).join('')}</select>` : ''}
       </div>
       <div class="sec-title">${L('Potongan', 'Deductions')}</div>
+      ${stdDedList(S.company).length ? `<div class="sd-pick">${stdDedList(S.company).map(sd => {
+        const on = w.stdDed?.[sd.key] || {};
+        const def = sd.method === 'percent' ? `${sd.value}%` : money(sd.value || 0);
+        return `<div class="sd-p"><label class="check" style="margin:0"><input type="checkbox" data-sdon="${esc(sd.key)}" ${on.on ? 'checked' : ''}>${esc(sd.name)}</label>
+          <input class="input" type="number" step="0.01" min="0" data-sdamt="${esc(sd.key)}" placeholder="${esc(def)}" value="${on.amount || ''}" title="${L('Kosong = ikut tetapan kewangan', 'Blank = finance setting')}"></div>`;
+      }).join('')}</div>
+      <div class="xs muted" style="margin:-.2rem 0 .6rem">${L('Tick untuk aktifkan. Kosong = ikut Tetapan Kewangan.', 'Tick to enable. Blank = finance setting.')}</div>` : ''}
       <div id="dedBox">${(w.deductions || []).map(dedRow).join('')}</div>
       <button type="button" class="btn btn-sm btn-plus" id="addDed">${icon('plus', 16)} ${L('Tambah Potongan', 'Add Deduction')}</button>
     </form>`,
@@ -830,6 +837,7 @@ async function saveWorker(el, w) {
     payType: fd.payType, salary: Number(fd.salary || 0),
     bank: fd.bank.trim(), bankAcc: fd.bankAcc.trim(), epfNo: fd.epfNo.trim(), socsoNo: fd.socsoNo.trim(), taxNo: fd.taxNo.trim(),
     thNo: (fd.thNo || '').trim(), asbNo: (fd.asbNo || '').trim(),
+    stdDed: Object.fromEntries($$('[data-sdon]', el).map(c => [c.dataset.sdon, { on: c.checked, amount: Number($(`[data-sdamt="${c.dataset.sdon}"]`, el)?.value || 0) || 0 }])),
     empType: fd.empType === 'part' ? 'part' : 'full', maxHours: Math.min(16, Math.max(0, Number(fd.maxHours || 0))) || null, nationality: fd.nationality || 'citizen', countryCode: String(fd.countryCode || '').trim().toUpperCase().slice(0, 2), socsoCat2: !!fd.socsoCat2, skbbk: !(fd.skbbkOut && fd.nationality !== 'foreign'),
     allowances: readRows(el, 'allow'), deductions: readRows(el, 'ded'), updatedAt: serverTimestamp(),
     defaultShift: fd.defaultShift || '',
@@ -2235,6 +2243,13 @@ async function drawPayrun() {
   catch (e) { $('#payOut').innerHTML = `<div class="card"><div class="empty">${esc(authErr(e))}</div></div>`; return; }
   // Larian lama yang dikunci = semua diluluskan
   if (run && run.status === 'locked') Object.values(run.items || {}).forEach(x => { if (!x.status) x.status = 'approved'; });
+  // Maklumat profil terkini (IC, bank, no. KWSP/PERKESO/cukai/TH/ASB, jawatan) untuk slip yang belum diluluskan
+  if (run) Object.values(run.items || {}).forEach(x => {
+    if (isAp(x)) return;
+    const w = S.workers.find(q => q.id === x.workerId); if (!w) return;
+    Object.assign(x, { name: w.name || x.name, ic: w.ic || '', position: w.position || '', dept: w.dept || '', bank: w.bank || '', bankAcc: w.bankAcc || '',
+      epfNo: w.epfNo || '', socsoNo: w.socsoNo || '', taxNo: w.taxNo || '', thNo: w.thNo || '', asbNo: w.asbNo || '' });
+  });
   S.payRun = run;
   if (!run) {
     $('#payOut').innerHTML = `<div class="card"><div class="empty">
@@ -2394,9 +2409,7 @@ async function approvePay(period, ids, btn) {
     const upd = { updatedAt: serverTimestamp() };
     items.forEach(it => {
       const ap = { ...it, status: 'approved', approvedBy: by };
-      upd[`items.${it.workerId}.status`] = 'approved';
-      upd[`items.${it.workerId}.approvedBy`] = by;
-      upd[`items.${it.workerId}.approvedAt`] = serverTimestamp();
+      upd[`items.${it.workerId}`] = { ...it, status: 'approved', approvedBy: by, approvedAt: serverTimestamp() };
       ops.push(b => b.set(doc(db, 'companies', S.cid, 'payslips', `${period}_${it.workerId}`), { ...ap, period, publishedAt: serverTimestamp() }));
       (it.advanceIds || []).forEach(id => ops.push(b => b.update(doc(db, 'companies', S.cid, 'requests', id), { paidPeriod: period })));
       if ((it.loanPays || []).length) ops.push(b => b.set(doc(db, 'companies', S.cid, 'hr', it.workerId), { loanTx: { [period]: it.loanPays } }, { merge: true }));
@@ -2856,6 +2869,14 @@ function drawPaySettings() {
   </div>
 
   <div class="card">
+    <h3>${L('Potongan Gaji', 'Salary Deductions')}</h3>
+    <p class="small muted">${L('Senarai potongan pilihan. Aktifkan untuk setiap pekerja di profil pekerja.', 'Optional deductions. Enable per staff in the staff profile.')}</p>
+    <div id="sdBox"></div>
+    <div class="row"><button type="button" class="btn btn-sm btn-plus" id="sdAdd">${icon('plus', 16)} ${L('Tambah potongan', 'Add deduction')}</button>
+      <button class="btn btn-primary btn-sm" id="sdSave">${L('Simpan', 'Save')}</button></div>
+  </div>
+
+  <div class="card">
     <h3>${L('PCB / Cukai Bulanan Pekerja', 'Monthly PCB / Tax per Staff')}</h3>
     <p class="small muted">${L('<b>Auto</b>: PCB dikira setiap bulan ikut formula berkomputer LHDN (gaji, KWSP, bonus, kategori, anak & jumlah terkumpul tahun ini). Tekan <b>Profil cukai</b> untuk isi kategori & anak (ikut borang TP1 / maklumat pekerja). <b>Manual</b>: isi amaun tetap (cth. dari Kalkulator PCB LHDN). Kosong = tiada PCB.', '<b>Auto</b>: PCB is calculated monthly using the LHDN computerised formula (pay, EPF, bonus, category, children & year-to-date totals). Tap <b>Tax profile</b> to set category & children (from TP1 / staff details). <b>Manual</b>: a fixed amount (e.g. from the LHDN PCB Calculator). Blank = no PCB.')}</p>
     <div class="table-wrap"><table><thead><tr><th>${L('Pekerja', 'Staff')}</th><th>${L('Gaji asas', 'Basic pay')}</th><th>${L('Kaedah', 'Method')}</th><th>${L('PCB manual (RM)', 'Manual PCB (RM)')}</th><th></th></tr></thead><tbody>
@@ -2880,6 +2901,32 @@ function drawPaySettings() {
     $('[data-pcbp]', r).onclick = () => pcbProfileModal(S.workers.find(w => w.id === id), pcbCfg[id], () => { $('[data-pcbm]', r).value = 'auto'; $('[data-pcbm]', r).onchange({ target: $('[data-pcbm]', r) }); });
   });
   $('#pcbAllAuto').onclick = () => $$('[data-pcbm]').forEach(x => { x.value = 'auto'; x.onchange({ target: x }); });
+  // Potongan gaji pilihan
+  let sdList = stdDedList(S.company).map(x => ({ ...x }));
+  const sdDraw = () => {
+    $('#sdBox').innerHTML = sdList.map((d, i) => `<div class="sd-row" data-sd="${i}">
+      <input class="input" data-f="name" value="${esc(d.name)}" placeholder="${L('Nama', 'Name')}">
+      <select class="input" data-f="method"><option value="fixed" ${d.method !== 'percent' ? 'selected' : ''}>RM</option><option value="percent" ${d.method === 'percent' ? 'selected' : ''}>%</option></select>
+      <input class="input" data-f="value" type="number" step="0.01" min="0" value="${d.value ?? 0}">
+      <select class="input" data-f="base" ${d.method !== 'percent' ? 'disabled' : ''}><option value="basic" ${d.base !== 'gross' ? 'selected' : ''}>${L('drp gaji asas', 'of basic')}</option><option value="gross" ${d.base === 'gross' ? 'selected' : ''}>${L('drp gaji kasar', 'of gross')}</option></select>
+      <button type="button" class="icon-btn" data-sdx="${i}" aria-label="${L('Buang', 'Remove')}">✕</button></div>`).join('');
+    $$('[data-sd]').forEach(r => {
+      const i = Number(r.dataset.sd);
+      $$('[data-f]', r).forEach(inp => inp.onchange = inp.oninput = () => {
+        sdList[i][inp.dataset.f] = inp.dataset.f === 'value' ? Number(inp.value || 0) : inp.value;
+        if (inp.dataset.f === 'method') $('[data-f="base"]', r).disabled = inp.value !== 'percent';
+      });
+    });
+    $$('[data-sdx]').forEach(b => b.onclick = () => { sdList.splice(Number(b.dataset.sdx), 1); sdDraw(); });
+  };
+  sdDraw();
+  $('#sdAdd').onclick = () => { sdList.push({ key: 'c' + Date.now().toString(36), name: '', method: 'fixed', value: 0, base: 'basic' }); sdDraw(); };
+  $('#sdSave').onclick = async (e) => {
+    const list = sdList.filter(d => String(d.name || '').trim()).map(d => ({ key: d.key, name: String(d.name).trim(), method: d.method === 'percent' ? 'percent' : 'fixed', value: Number(d.value || 0), base: d.base === 'gross' ? 'gross' : 'basic' }));
+    busy(e.currentTarget, true);
+    try { await updateDoc(cRef(), { stdDed: list }); S.company.stdDed = list; logAct('finance.stdDed'); toast(L('Disimpan.', 'Saved.')); }
+    catch (err) { toast(authErr(err), 'bad'); } finally { busy(e.currentTarget, false); }
+  };
   $('#pcbSave').onclick = async (e) => {
     const map = {};
     $$('[data-pcbrow]').forEach(r => {

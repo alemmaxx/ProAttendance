@@ -15,7 +15,16 @@ export const PAYROLL_DEFAULTS = {
   slipStyle: 'classic', slipEmployer: true, slipStamp: true, hrdRate: 0
 };
 // Tetapan kewangan: kadar caruman, PCB setiap pekerja (pcbMap) & senarai elaun (KWSP/PERKESO)
-export const payrollSettings = (c) => ({ ...PAYROLL_DEFAULTS, ...(c?.payroll || {}), pcbMap: c?.pcbMap || {}, allowTpl: c?.allowanceTemplates || [] });
+export const payrollSettings = (c) => ({ ...PAYROLL_DEFAULTS, ...(c?.payroll || {}), pcbMap: c?.pcbMap || {}, allowTpl: c?.allowanceTemplates || [], stdDed: stdDedList(c) });
+// Senarai potongan gaji pilihan (finance) — diaktifkan setiap pekerja di profil
+export const STD_DED_DEFAULT = [
+  { key: 'asb', name: 'ASB', method: 'fixed', value: 0, base: 'basic' },
+  { key: 'th', name: 'Tabung Haji', method: 'fixed', value: 0, base: 'basic' },
+  { key: 'zakat', name: 'Zakat', method: 'percent', value: 2.5, base: 'gross' },
+  { key: 'koperasi', name: 'Koperasi', method: 'fixed', value: 0, base: 'basic' },
+  { key: 'personal', name: 'Peribadi', method: 'fixed', value: 0, base: 'basic' }
+];
+export const stdDedList = (c) => Array.isArray(c?.stdDed) ? c.stdDed : STD_DED_DEFAULT;
 const allowFlags = (P, name) => {
   const t = P.allowTpl.find(x => String(x.name || '').trim().toLowerCase() === String(name || '').trim().toLowerCase());
   return t ? { epf: !!t.epf, socso: !!t.socso } : { epf: !!P.otherAllowEpf, socso: !!P.otherAllowSocso };
@@ -134,6 +143,17 @@ export function computeItem({ c, w, period, recs, roster = {}, reqs = [], loans 
   if (!partTime && P.lateMode === 'perMin' && lateMin) deductions.push({ name: L('Potongan lewat', 'Late deduction'), note: `${lateMin} min × ${money(P.lateAmount)}`, amount: r2(lateMin * P.lateAmount), kind: 'late' });
   if (!partTime && P.lateMode === 'perDay' && lateDays) deductions.push({ name: L('Potongan lewat', 'Late deduction'), note: `${lateDays} × ${money(P.lateAmount)}`, amount: r2(lateDays * P.lateAmount), kind: 'late' });
 
+  // Potongan pilihan (Tetapan Kewangan → Potongan Gaji) yang diaktifkan untuk pekerja ini
+  const earnSum = earnings.reduce((a, e) => a + Number(e.amount || 0), 0);
+  stdDedList(c).forEach(sd => {
+    const on = w.stdDed?.[sd.key];
+    if (!on || !on.on) return;
+    const own = Number(on.amount || 0);
+    const baseAmt = sd.base === 'gross' ? earnSum : basic;
+    const amt = r2(own > 0 ? own : sd.method === 'percent' ? baseAmt * Number(sd.value || 0) / 100 : Number(sd.value || 0));
+    if (amt <= 0) return;
+    deductions.push({ name: sd.name, note: own > 0 ? '' : sd.method === 'percent' ? `${sd.value}% × ${money(baseAmt)}` : '', amount: amt, kind: sd.key === 'zakat' ? 'zakat' : 'std', key: sd.key });
+  });
   // Potongan dari profil pekerja
   (w.deductions || []).forEach(d => {
     if (!d.amount) return;
@@ -210,9 +230,12 @@ export function applyStatutory(item, P, w = {}) {
     const yt = item.earnings.filter(isBonus).reduce((a, e) => a + Number(e.amount || 0), 0);
     const ktBase = item.earnings.filter(e => isBonus(e) && e.epf).reduce((a, e) => a + Number(e.amount || 0), 0);
     const kt = epfBase > 0 ? r2(ee.epf * ktBase / epfBase) : 0;
-    const c = calcPcb({ year: Number(per.slice(0, 4)), month: Number(per.slice(5, 7)), cfg: pcbCfg, y1: Math.max(0, yAll - yt), k1: Math.max(0, ee.epf - kt), yt, kt, ytd: item.ytd });
+    // Zakat: dari potongan pilihan (jika diaktifkan) atau profil cukai — mengurangkan PCB
+    const stdZ = item.deductions.filter(d => d.kind === 'zakat' && !d.auto).reduce((t, d) => t + Number(d.amount || 0), 0);
+    const zProf = Number(pcbCfg.zakat || 0), zUsed = stdZ || zProf;
+    const c = calcPcb({ year: Number(per.slice(0, 4)), month: Number(per.slice(5, 7)), cfg: { ...pcbCfg, zakat: zUsed }, y1: Math.max(0, yAll - yt), k1: Math.max(0, ee.epf - kt), yt, kt, ytd: item.ytd });
     ee.pcb = c.pcb;
-    item.pcbCalc = { ...c, y1: r2(Math.max(0, yAll - yt)), yt: r2(yt), k1: r2(Math.max(0, ee.epf - kt)), kt, ytd: item.ytd || {}, zakat: r2(pcbCfg.zakat || 0), cat: Number(pcbCfg.cat || 1) };
+    item.pcbCalc = { ...c, y1: r2(Math.max(0, yAll - yt)), yt: r2(yt), k1: r2(Math.max(0, ee.epf - kt)), kt, ytd: item.ytd || {}, zakat: r2(zUsed), zakatAuto: stdZ ? 0 : r2(zProf), cat: Number(pcbCfg.cat || 1) };
   }
   // Levi HRD Corp (majikan): % daripada gaji asas + elaun tetap bulanan
   if (Number(P.hrdRate) > 0 && w.empType !== 'part') {
@@ -220,14 +243,14 @@ export function applyStatutory(item, P, w = {}) {
     item.employer.levy = r2(hrdBase * Number(P.hrdRate) / 100);
   }
   item.base = { epf: r2(epfBase), socso: r2(socsoBase) };
-  item.deductions = item.deductions.filter(d => !['epf', 'socso', 'eis', 'skbbk', 'pcb', 'zakat'].includes(d.kind));
+  item.deductions = item.deductions.filter(d => !['epf', 'socso', 'eis', 'skbbk', 'pcb'].includes(d.kind) && !(d.kind === 'zakat' && d.auto));
   const stat = [
     { kind: 'epf', name: L('KWSP (pekerja)', 'EPF (employee)'), amount: ee.epf },
     { kind: 'socso', name: L('PERKESO (pekerja)', 'SOCSO (employee)'), amount: ee.socso },
     { kind: 'eis', name: L('SIP (pekerja)', 'EIS (employee)'), amount: ee.eis },
     { kind: 'skbbk', name: L('PERKESO Lindung 24 Jam (SKBBK)', 'SOCSO Lindung 24 Jam (SKBBK)'), amount: skbbk },
     { kind: 'pcb', name: L('PCB / Cukai', 'PCB / Tax'), amount: ee.pcb },
-    { kind: 'zakat', name: L('Zakat', 'Zakat'), amount: item.pcbCalc?.zakat || 0 }
+    { kind: 'zakat', auto: true, name: L('Zakat', 'Zakat'), amount: item.pcbCalc?.zakatAuto || 0 }
   ].filter(x => x.amount > 0);
   item.deductions = [...stat, ...item.deductions];
   return item;
@@ -340,9 +363,9 @@ export function payslipClassic(c, slip, period) {
   const monthTxt = new Date(y, m - 1, 1).toLocaleDateString('en-GB', { month: 'long', year: 'numeric' }).toUpperCase();
   const earnRows = [
     [L('Gaji Asas', 'Basic Salary'), sumK(E, 'basic')],
-    [L('Tunggakan Gaji', 'Salary Arrears'), arrears],
-    [L('Kerja Lebih Masa', 'Overtime'), sumK(E, 'ot')],
-    ...(bonus ? E.filter(e => e.kind === 'bonus').map(e => [e.name || 'Bonus', e.amount]) : [['Bonus', 0]]),
+    ...(arrears ? [[L('Tunggakan Gaji', 'Salary Arrears'), arrears]] : []),
+    ...(sumK(E, 'ot') ? [[L('Kerja Lebih Masa', 'Overtime'), sumK(E, 'ot')]] : []),
+    ...E.filter(e => e.kind === 'bonus').map(e => [e.name || 'Bonus', e.amount]),
     ...otherEarn.map(e => [e.name, e.amount])
   ];
   const infoRow = (k, v) => `<tr><td class="ck">${k}</td><td class="cv">${esc(v || '')}</td></tr>`;
@@ -359,16 +382,13 @@ export function payslipClassic(c, slip, period) {
       <div class="cl-cols">
         <table class="cl-tbl"><tr class="h"><th>${L('Pendapatan', 'Earnings')} :</th><th class="r">RM</th></tr>
           ${L2(earnRows)}
-          <tr class="sub"><td colspan="2"><u>${L('Elaun', 'Allowances')}</u></td></tr>
-          ${L2(allow.map(a => [a.name, a.amount]))}
+          ${allow.length ? `<tr class="sub"><td colspan="2"><u>${L('Elaun', 'Allowances')}</u></td></tr>${L2(allow.map(a => [a.name, a.amount]))}` : ''}
           <tr class="fill"><td></td><td></td></tr></table>
         <table class="cl-tbl"><tr class="h"><th>${L('Potongan', 'Deductions')}:</th><th class="r">RM</th></tr>
           <tr class="sub"><td colspan="2"><u>${L('Caruman Pekerja', "Employee's Contribution")}:</u></td></tr>
           ${L2(CLASSIC_DED.filter(([k]) => k !== 'skbbk' || sumK(D, 'skbbk')).map(([k, l]) => [l(), sumK(D, k)]))}
-          <tr class="sub"><td colspan="2"><u>${L('Lain-lain', 'Others')}:</u></td></tr>
-          ${L2(other)}
-          ${L2(extra.map(({ d }) => [d.name, d.amount]))}
-          <tr><td>PCB</td><td class="r">${n2(sumK(D, 'pcb'))}</td></tr>
+          ${(() => { const rows = [...other.filter(r => Number(r[1]) > 0), ...extra.map(({ d }) => [d.name, d.amount]), ...(sumK(D, 'pcb') > 0 ? [['PCB', sumK(D, 'pcb')]] : [])];
+            return rows.length ? `<tr class="sub"><td colspan="2"><u>${L('Lain-lain', 'Others')}:</u></td></tr>${L2(rows)}` : ''; })()}
           <tr class="fill"><td></td><td></td></tr></table>
       </div>
       <div class="cl-tots"><div><span>${L('GAJI KASAR', 'GROSS PAY')}</span><b>${n2((slip.gross || 0) + (slip.claims || 0)) || '0.00'}</b></div><div><span>${L('JUMLAH POTONGAN', 'TOTAL DEDUCTION')}</span><b>${n2(slip.totalDed) || '0.00'}</b></div></div>
