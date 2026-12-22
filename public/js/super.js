@@ -139,7 +139,7 @@ async function viewCompanies() {
   $('#view').innerHTML = `
   <div class="card" style="border-color:var(--gold);background:var(--gold2)">
     <h3 style="margin-top:0">${icon('building', 18)} ${L('Halaman Admin Syarikat', 'Company Admin Page')}</h3>
-    <p class="small muted">${L('Buka halaman admin untuk syarikat anda sendiri / demo. Untuk syarikat pelanggan, tekan "Buka" pada senarai di bawah (mod sokongan).', 'Open the admin page for your own / demo company. For client companies, press "Open" in the list below (support mode).')}</p>
+    <p class="small muted">${L('Buka admin syarikat anda. Pelanggan: tekan "Buka" di senarai.', 'Open your company admin. Clients: press "Open" in the list.')}</p>
     <div class="row">
       <a class="btn btn-primary" href="/admin.html" target="_blank">${icon('building', 16)} ${L('Buka Admin Syarikat Saya', 'Open My Company Admin')}</a>
       <a class="btn btn-ghost" href="/admin.html?register=1" target="_blank">${icon('plus', 16)} ${L('Daftar Syarikat Demo Baharu', 'Register New Demo Company')}</a>
@@ -410,7 +410,7 @@ async function viewAgents() {
   $('#view').innerHTML = `
   <div class="card">
     <h3>${L('Tambah Agen', 'Add Agent')}</h3>
-    <p class="small muted">${L('Setiap agen dapat pautan khas. Syarikat yang mendaftar melalui pautan itu direkod di bawah agen tersebut.', 'Each agent gets a special link. Companies that sign up through it are recorded under that agent.')}</p>
+    <p class="small muted">${L('Setiap agen dapat pautan khas untuk rekod pendaftaran.', 'Each agent gets a link to track sign-ups.')}</p>
     <div class="grid3">
       <div class="field"><label class="lbl">${L('Kod agen', 'Agent code')}</label><input class="input id-input" id="ac" maxlength="12"></div>
       <div class="field"><label class="lbl">${L('Nama', 'Name')}</label><input class="input" id="an"></div>

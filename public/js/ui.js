@@ -509,10 +509,10 @@ document.addEventListener('click', async (e) => {
     : [L('Tekan menu <b>⋮</b> (penjuru kanan atas Chrome).', 'Tap the <b>⋮</b> menu (top-right in Chrome).'),
        L('Pilih <b>Install app</b> atau <b>Add to Home screen</b>.', 'Choose <b>Install app</b> or <b>Add to Home screen</b>.'),
        L('Di komputer: tekan ikon install (⊕) di hujung kanan bar alamat.', 'On a computer: click the install icon (⊕) at the right end of the address bar.'),
-       L('Tiada pilihan install? App mungkin <b>sudah di-install</b> — cari "ProAttendance" dalam senarai app / buka <b>chrome://apps</b>. Buang app lama dahulu jika mahu ikon baharu.', 'No install option? The app may be <b>already installed</b> — look for "ProAttendance" in your apps / open <b>chrome://apps</b>. Remove the old app first if you want the new icon.')];
+       L('Tiada pilihan install? App mungkin <b>sudah dipasang</b>.', 'No install option? The app may be <b>already installed</b>.')];
   modal({
     title: L('Install App', 'Install App'),
-    body: `<p class="small muted">${L('Tiada muat turun APK diperlukan — app dipasang terus dari laman ini, buka skrin penuh seperti app biasa.', 'No APK download needed — the app installs straight from this page and opens full-screen like a normal app.')}</p>
+    body: `<p class="small muted">${L('Tiada APK. App dipasang terus dari laman ini.', 'No APK needed. Installs straight from this page.')}</p>
       <ol class="small" style="padding-left:1.2rem;line-height:1.7">${steps.map(x => `<li>${x}</li>`).join('')}</ol>`,
     actions: [{ label: 'OK', cls: 'btn-primary' }]
   });

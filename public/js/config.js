@@ -34,4 +34,4 @@ export const VAPID_KEY = "BKhLhZl6oEhxwII8FmLcy262N2JRpJYuHRj3CBekzWyJAd3-iWxbpO
 export const SUPER_UIDS = ['D3U6Dxs5joZQq5EYRdjZQUmRV773'];
 export const isSuperUid = (uid, sup) => !!uid && (SUPER_UIDS.includes(uid) || (sup && (sup.uid === uid || (sup.uids || []).includes(uid))));
 
-export const APP_VERSION = "2026.12.21-d";
+export const APP_VERSION = "2026.12.22-a";

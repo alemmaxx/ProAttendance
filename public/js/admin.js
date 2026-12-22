@@ -204,7 +204,7 @@ function renderOnboarding(extra = false) {
       <div class="field"><label class="lbl">${L('E-mel syarikat', 'Company email')} *</label>
         <input class="input" id="cp" type="email" required maxlength="120" value="${esc(S.user.email || '')}"></div>
       <label class="check small" style="margin:.2rem 0 .8rem;align-items:flex-start"><input type="checkbox" id="obTerms" required>
-        <span>${L('Saya bersetuju dengan <a href="/privasi.html" target="_blank">Terma & Notis Privasi</a>, dan akan mendapatkan persetujuan pekerja untuk data kehadiran (GPS, swafoto) & gaji.', 'I agree to the <a href="/privasi.html" target="_blank">Terms & Privacy Notice</a>, and will obtain staff consent for attendance (GPS, selfie) & payroll data.')}</span></label>
+        <span>${L('Saya setuju dengan <a href="/privasi.html" target="_blank">Terma & Privasi</a> dan akan dapatkan izin pekerja.', 'I agree to the <a href="/privasi.html" target="_blank">Terms & Privacy</a> and will get staff consent.')}</span></label>
       <button class="btn btn-primary btn-block" id="ob" type="submit">${L('Mula Sekarang', 'Get Started')}</button>
       <p class="center small" style="margin-top:1rem">${extra ? `<button type="button" class="link-btn" id="back">← ${L('Kembali', 'Back')}</button> · ` : ''}${S.isSuper ? `<a href="/superadmin.html">Super Admin</a> · ` : ''}<button type="button" class="link-btn" id="lo">${L('Log keluar', 'Log out')}</button></p>
     </form>
@@ -420,7 +420,7 @@ function go(v) {
     workers: [L('Senarai pekerja.', 'Your staff.'), L('Tambah pekerja, elaun (+), potongan & kad pekerja.', 'Add staff, allowances (+), deductions & staff cards.')],
     roster: [L('Syif & jadual.', 'Shifts & roster.'), L('Templat syif dan jadual mingguan setiap pekerja.', 'Shift templates and each staff weekly roster.')],
     approvals: [L('Kelulusan.', 'Approvals.'), L('Cuti, OT (masuk slip gaji), pembetulan punch, pendahuluan & tukar syif.', 'Leave, OT (goes to payslip), punch fixes, advances & shift swaps.')],
-    claims: [L('Tuntutan pekerja.', 'Staff claims.'), L('Borang tuntutan bulanan — dokumen kelulusan berasingan, tidak masuk slip gaji.', 'Monthly claim forms — separate approval document, not in the payslip.')],
+    claims: [L('Tuntutan pekerja.', 'Staff claims.'), L('Tuntutan bulanan — berasingan dari slip gaji.', 'Monthly claims — separate from the payslip.')],
     tasks: [L('Tugasan harian.', 'Daily tasks.'), L('Beri tugasan dan semak yang sudah siap.', 'Assign tasks and check what is done.')],
     finance: [L('Tetapan kewangan.', 'Finance settings.'), L('Kadar caruman, potongan, elaun, OT & PCB.', 'Contribution rates, deductions, allowances, OT & PCB.')],
     payroll: [L('Gaji pekerja.', 'Payroll.'), L('Jana, semak, kunci & terbit slip gaji.', 'Generate, review, lock & publish payslips.')],
@@ -444,7 +444,7 @@ function checkPaywall() {
   $('#paywall')?.remove();
   if (!isExpired(S.company) || S.me.support) return;
   // Super Admin tidak disekat — hanya peringatan (pekerja tetap tidak boleh punch sehingga dilanjutkan)
-  if (S.isSuper) { toast(L('Langganan syarikat ini tamat. Lanjutkan di Super Admin → Syarikat supaya pekerja boleh punch.', 'This company\'s subscription has expired. Extend it in Super Admin → Companies so staff can punch.'), 'warn', 8000); return; }
+  if (S.isSuper) { toast(L('Langganan tamat. Lanjutkan di Super Admin → Syarikat.', 'Subscription expired. Extend in Super Admin → Companies.'), 'warn', 8000); return; }
   const el = document.createElement('div');
   el.className = 'paywall'; el.id = 'paywall';
   el.innerHTML = `<div class="card">
@@ -452,7 +452,7 @@ function checkPaywall() {
       <span class="badge b-bad">${S.company.status === 'suspended' ? L('Digantung', 'Suspended') : L('Langganan tamat', 'Subscription expired')}</span></div></div>
     <p>${S.company.status === 'suspended'
       ? L('Akaun syarikat anda telah digantung. Sila hubungi kami untuk bantuan.', 'Your company account is suspended. Please contact us.')
-      : L('Sila bayar langganan untuk terus menggunakan sistem. Pekerja anda tidak boleh punch sehingga langganan aktif semula.', 'Please renew your subscription to continue. Your staff cannot punch until it is active again.')}</p>
+      : L('Sila bayar langganan. Pekerja tidak boleh punch sehingga aktif semula.', 'Please renew. Staff cannot punch until it is active.')}</p>
     ${S.company.status !== 'suspended' ? `<div id="pwPlans" style="margin-top:1rem"></div>` : ''}
     <div class="row" style="justify-content:flex-end;margin-top:1rem"><button class="btn btn-ghost" id="pwLo">${icon('out', 16)} ${L('Log Keluar', 'Log Out')}</button></div>
   </div>`;
@@ -731,13 +731,13 @@ function workerForm(w) {
         <div class="field"><label class="lbl">${L('Taraf pekerjaan', 'Employment type')}</label><select class="input" name="empType" id="wEmpT">
           <option value="full" ${w.empType !== 'part' ? 'selected' : ''}>${L('Sepenuh masa', 'Full-time')}</option>
           <option value="part" ${w.empType === 'part' ? 'selected' : ''}>${L('Separuh masa — bayar ikut jam', 'Part-time — paid by the hour')}</option></select>
-          <div class="xs muted hide" id="wEmpTn" style="margin-top:.3rem">${L('Gaji = jam kerja (dari punch) × kadar sejam. Tiada KWSP, PERKESO, SIP, PCB, OT atau potongan lewat.', 'Pay = hours worked (from punches) × hourly rate. No EPF, SOCSO, EIS, PCB, OT or late deductions.')}</div></div>
+          <div class="xs muted hide" id="wEmpTn" style="margin-top:.3rem">${L('Gaji = jam kerja × kadar sejam. Tiada caruman, PCB atau OT.', 'Pay = hours × hourly rate. No contributions, PCB or OT.')}</div></div>
         <div class="field"><label class="lbl">${L('Jenis gaji', 'Pay type')}</label><select class="input" name="payType">${opts(PAY_TYPES(), w.payType || 'monthly')}</select></div>
         <div class="field"><label class="lbl">${L('Kadar gaji asas (RM)', 'Basic pay rate (RM)')}</label><input class="input" name="salary" type="number" step="0.01" min="0" value="${w.salary ?? ''}">
           <div class="xs" id="wMinW" style="margin-top:.3rem"></div></div>
         <div class="field"><label class="lbl">${L('Had jam kerja sehari (tamat kerja automatik)', 'Max work hours per day (auto end work)')}</label>
           <input class="input" name="maxHours" type="number" step="0.25" min="0" max="16" placeholder="${L('cth: 4 — kosong = ikut syif', 'e.g. 4 — blank = follow shift')}" value="${w.maxHours || ''}">
-          <div class="xs muted" style="margin-top:.3rem">${L('Bila jam kerja (tolak rehat) cukup, sistem rekod Tamat Kerja automatik pada masa itu.', 'When work hours (less breaks) are reached, the system records End Work automatically at that time.')}</div></div>
+          <div class="xs muted" style="margin-top:.3rem">${L('Tamat kerja automatik bila jam cukup.', 'Auto end work when hours are reached.')}</div></div>
       </div>
       <div class="sec-title">${L('Bank & Berkanun', 'Bank & Statutory')}</div>
       <div class="grid2">
@@ -771,7 +771,7 @@ function workerForm(w) {
       </table></div>
       <p class="xs muted">${L('Kosongkan untuk guna nilai lalai syarikat.', 'Leave blank to use the company default.')}</p>
       <div class="sec-title">${L('Elaun', 'Allowances')}</div>
-      <p class="xs muted" style="margin-top:-.3rem">${L('KWSP / PERKESO untuk setiap elaun ditetapkan oleh finance di Tetapan Kewangan.', 'EPF / SOCSO for each allowance is set by finance in Finance Settings.')}</p>
+      <p class="xs muted" style="margin-top:-.3rem">${L('KWSP / PERKESO elaun diset di Tetapan Kewangan.', 'Allowance EPF / SOCSO is set in Finance Settings.')}</p>
       <datalist id="dedList">${['Zakat', 'Tabung Haji', 'ASB', L('Pinjaman', 'Loan'), L('Peribadi', 'Personal'), L('Cukai Pendapatan', 'Income Tax')].map(x => `<option value="${esc(x)}">`).join('')}</datalist>
       <datalist id="allowList">${tpls.map(t => `<option value="${esc(t.name)}">`).join('')}</datalist>
       <div id="allowBox">${(w.allowances || []).map(a => allowRow(a)).join('')}</div>
@@ -936,7 +936,7 @@ function showLogin(wid, pin, name, phone, isNew) {
           <div class="stat"><div class="t">${L('ID Pekerja', 'Staff ID')}</div><div class="n mono">${esc(wid)}</div></div>
           <div class="stat warn"><div class="t">PIN</div><div class="n mono">${esc(pin)}</div></div>
         </div>
-        <p class="small muted">${L('Berikan maklumat ini kepada pekerja. Mereka wajib tukar PIN semasa log masuk pertama.', 'Give these details to the staff member. They must change the PIN on first login.')}</p>
+        <p class="small muted">${L('Beri kepada pekerja. PIN ditukar semasa log masuk pertama.', 'Give to staff. PIN is changed on first login.')}</p>
       </div>`,
     actions: [
       { label: L('Salin', 'Copy'), onClick: () => { copyText(txt); return false; }, autoClose: false },
@@ -1016,9 +1016,9 @@ function viewLocations() {
   <div class="card small">
     <b>${L('Panduan mod:', 'Mode guide:')}</b>
     <ul style="margin:.4rem 0 0;padding-left:1.1rem">
-      <li><b>${L('Butang biasa', 'Simple button')}</b> — ${L('pekerja tekan butang sahaja (lokasi GPS tetap direkod jika ada).', 'staff just tap a button (GPS is still recorded if available).')}</li>
+      <li><b>${L('Butang biasa', 'Simple button')}</b> — ${L('pekerja tekan butang sahaja.', 'staff just tap a button (GPS is still recorded if available).')}</li>
       <li><b>GPS + geofence</b> — ${L('pekerja hanya boleh punch dalam radius lokasi.', 'staff can only punch within the radius.')}</li>
-      <li><b>${L('Imbas kod QR', 'Scan QR')}</b> — ${L('paparkan QR pada tablet/telefon di lokasi. Kod bertukar setiap 30 saat.', 'show the QR on a tablet/phone on site. The code changes every 30 seconds.')}</li>
+      <li><b>${L('Imbas kod QR', 'Scan QR')}</b> — ${L('papar QR di lokasi. Kod bertukar setiap 30 saat.', 'show the QR on a tablet/phone on site. The code changes every 30 seconds.')}</li>
     </ul>
   </div>`;
   $('#addL').onclick = () => locationForm(null);
@@ -1044,7 +1044,7 @@ function locationForm(l) {
       </div>
       <div class="field"><label class="lbl">${L('Koordinat (latitud, longitud)', 'Coordinates (latitude, longitude)')}</label>
         <input class="input" name="coords" id="lc" value="${l.lat != null ? `${l.lat}, ${l.lng}` : ''}" placeholder="3.0333, 101.6167">
-        <p class="xs muted">${L('Tekan butang di bawah semasa berada di lokasi, atau tampal koordinat dari Google Maps (tekan lama pada peta).', 'Tap the button below while on site, or paste coordinates from Google Maps (long-press on the map).')}</p>
+        <p class="xs muted">${L('Tekan butang semasa di lokasi, atau tampal koordinat Google Maps.', 'Tap the button on site, or paste Google Maps coordinates.')}</p>
         <button type="button" class="btn btn-sm btn-soft" id="useMe">${icon('pin', 16)} ${L('Guna lokasi saya sekarang', 'Use my current location')}</button>
         <span class="small muted" id="accMsg"></span>
       </div>
@@ -1217,7 +1217,7 @@ async function genReport() {
             <td>${r.absent ? `<span class="badge b-bad">${r.absent}</span>` : 0}</td><td>${r.lateDays ? `<span class="badge b-warn">${r.lateDays}</span>` : 0}</td>
             <td>${r.lateMin}</td><td>${minsToHM(r.workMin)}</td><td>${r.ot.normal}j</td><td>${r.ot.rest}j</td><td>${r.ot.holiday}j</td></tr>`).join('') || `<tr><td colspan="11" class="center muted">${L('Tiada data', 'No data')}</td></tr>`}</tbody>
         </table></div>
-        <p class="xs muted" style="margin-top:.5rem">${L('Tidak hadir = hari bekerja (ikut syif/jadual) tanpa punch dan tanpa cuti diluluskan. Cuti umum & hari rehat tidak dikira. OT = jam OT yang diluluskan.', 'Absent = work days (by shift/roster) with no punch and no approved leave. Holidays & rest days excluded. OT = approved OT hours.')}</p>
+        <p class="xs muted" style="margin-top:.5rem">${L('Tidak hadir = hari kerja tanpa punch & cuti. OT = jam diluluskan.', 'Absent = work day with no punch or leave. OT = approved hours.')}</p>
       </div>
       <div id="rtDay" class="hide">
         <div class="table-wrap"><table>
@@ -1342,7 +1342,7 @@ function viewSettings() {
   $('#view').innerHTML = `
   <div class="card">
     <div class="card-head"><h3>${L('Profil Syarikat', 'Company Profile')}</h3><span class="badge b-brand mono">${L('Kod', 'Code')}: ${esc(c.code)}</span></div>
-    <p class="small muted">${L('Nama & logo ini dipaparkan pada halaman admin, halaman pekerja, slip & laporan.', 'This name & logo appear on the admin page, staff page, slips & reports.')}</p>
+    <p class="small muted">${L('Dipapar pada app, slip & laporan.', 'Shown in the app, slips & reports.')}</p>
     <div class="row" style="margin:.6rem 0 1rem">
       <span id="logoPrev">${logoHtml(c, 'logo-lg')}</span>
       <div class="row" style="margin:0">
@@ -1381,33 +1381,33 @@ function viewSettings() {
     <label class="lbl">${L('Hari bekerja', 'Work days')}</label>
     <div class="row" style="margin-bottom:1rem">${[1, 2, 3, 4, 5, 6, 0].map(d => `<label class="check"><input type="checkbox" data-wd="${d}" ${wd.includes(d) ? 'checked' : ''}>${dayName(d)}</label>`).join('')}</div>
     <h3 style="margin-top:.6rem">${L('Rehat & OT Automatik', 'Automatic Break & OT')}</h3>
-    <div class="set-row"><div><b>${L('Rehat automatik', 'Automatic break')}</b><div class="small muted">${L('Masa rehat ditolak sendiri untuk semua pekerja — tidak perlu punch rehat. Syif boleh ada masa rehat sendiri.', 'Break time is deducted automatically for all staff — no break punch needed. Shifts can have their own break time.')}</div></div>
+    <div class="set-row"><div><b>${L('Rehat automatik', 'Automatic break')}</b><div class="small muted">${L('Rehat ditolak automatik. Tak perlu punch rehat.', 'Break deducted automatically. No break punch.')}</div></div>
       <label class="switch"><input type="checkbox" id="tABrk" ${st.autoBreak ? 'checked' : ''}><span></span></label></div>
     <div class="grid2" style="margin-top:.4rem">
       <div class="field"><label class="lbl">${L('Rehat mula', 'Break from')}</label><input class="input" type="time" id="wBs" value="${esc(st.breakStart || '13:00')}"></div>
       <div class="field"><label class="lbl">${L('Rehat tamat', 'Break until')}</label><input class="input" type="time" id="wBe" value="${esc(st.breakEnd || '14:00')}"></div>
     </div>
-    <div class="set-row"><div><b>${L('OT automatik', 'Automatic OT')}</b><div class="small muted">${L('Bila pekerja keluar lewat dari tamat syif, atau masuk semula (cth: waktu malam), jam OT dikira dan dihantar ke Kelulusan. Hari rehat / cuti umum: semua jam dikira OT.', 'When staff clock out after shift end, or come back (e.g. at night), OT hours are calculated and sent to Approvals. Rest days / public holidays: all hours count as OT.')}</div></div>
+    <div class="set-row"><div><b>${L('OT automatik', 'Automatic OT')}</b><div class="small muted">${L('Kerja lepas tamat syif dikira OT & dihantar ke Kelulusan. Hari rehat / cuti umum: semua jam OT.', 'Work after shift end becomes OT for Approvals. Rest days / holidays: all hours OT.')}</div></div>
       <label class="switch"><input type="checkbox" id="tAOT" ${st.autoOT ? 'checked' : ''}><span></span></label></div>
     <div class="grid2" style="margin-top:.4rem">
       <div class="field"><label class="lbl">${L('OT minimum (minit)', 'Minimum OT (minutes)')}</label><input class="input" type="number" min="0" id="wOm" value="${st.otMin ?? 30}"></div>
       <div class="field"><label class="lbl">${L('Bundar ke bawah setiap (minit)', 'Round down to every (minutes)')}</label><input class="input" type="number" min="1" id="wOr" value="${st.otRound ?? 15}"></div>
     </div>
-    <div class="set-row"><div><b>${L('Tamat kerja automatik', 'Automatic clock-out')}</b><div class="small muted">${L('Pekerja yang lupa tekan Tamat Kerja dikeluarkan automatik pada waktu tamat syif (ditanda AUTO; pekerja dapat notifikasi & boleh mohon pembetulan jika masih bekerja). Mula Kerja tetap manual.', 'Staff who forget to tap End Work are clocked out automatically at shift end (marked AUTO; they get a notification & can request a fix if still working). Start Work stays manual.')}</div></div>
+    <div class="set-row"><div><b>${L('Tamat kerja automatik', 'Automatic clock-out')}</b><div class="small muted">${L('Lupa tamat kerja? Sistem tamatkan pada waktu tamat syif (AUTO). Pekerja boleh mohon pembetulan.', 'Forgot to end work? Auto end at shift end (AUTO). Staff can request a fix.')}</div></div>
       <label class="switch"><input type="checkbox" id="tAOut" ${st.autoOut !== false ? 'checked' : ''}><span></span></label></div>
     <div class="grid2">
       <div class="field"><label class="lbl">${L('Semak selepas tamat syif (minit)', 'Check after shift end (minutes)')}</label><input class="input" type="number" min="0" max="240" id="wAOut" value="${st.autoOutAfter ?? 30}"></div>
       <div class="field"><label class="lbl">${L('Hari rehat / cuti umum: keluar automatik selepas (jam dari masuk)', 'Rest day / public holiday: auto clock-out after (hours from clock-in)')}</label><input class="input" type="number" min="1" max="16" step="0.5" id="wAOffH" value="${st.offDayAutoOutHrs ?? 9}"></div>
     </div>
-    <p class="xs muted" style="margin-top:-.2rem">${L('Bila pembetulan punch "Tamat Kerja" diluluskan, rekod AUTO diganti dengan masa sebenar dan OT (jika OT automatik hidup) dikira semula & dihantar ke Kelulusan.', 'When a "Clock Out" punch correction is approved, the AUTO record is replaced with the real time and OT (if automatic OT is on) is recalculated & sent to Approvals.')}</p>
-    <div class="set-row"><div><b>${L('Jejak lokasi waktu kerja', 'Work-hours location trail')}</b><div class="small muted">${L('Semasa bekerja (bukan rehat), lokasi pekerja direkod lebih kurang setiap 2 jam bila app dibuka — hanya jika berpindah lebih 100 m. Pekerja dapat notifikasi peringatan. Berguna untuk rekod tapak & tuntutan perjalanan. Tiada rekod di luar waktu kerja.', 'While working (not on break), staff location is recorded about every 2 hours when the app is open — only if they moved more than 100 m. Staff get a reminder notification. Useful for site records & travel claims. Nothing is recorded outside working hours.')}</div></div>
+    <p class="xs muted" style="margin-top:-.2rem">${L('Bila pembetulan diluluskan, masa AUTO diganti & OT dikira semula.', 'When a fix is approved, AUTO time is replaced & OT recalculated.')}</p>
+    <div class="set-row"><div><b>${L('Jejak lokasi waktu kerja', 'Work-hours location trail')}</b><div class="small muted">${L('Lokasi direkod ~2 jam sekali semasa kerja (jika berpindah >100 m). Tiada rekod luar waktu kerja.', 'Location saved ~every 2 hours while working (if moved >100 m). Nothing outside work hours.')}</div></div>
       <label class="switch"><input type="checkbox" id="tTrail" ${st.trail ? 'checked' : ''}><span></span></label></div>
     <h3 style="margin-top:.6rem">${L('Tetapan Clock-in', 'Clock-in Settings')}</h3>
     <div class="set-row"><div><b>${L('Selfie wajib semasa punch', 'Selfie required when punching')}</b><div class="small muted">${L('Gambar disimpan sebagai bukti (tanpa pengecaman wajah).', 'Photo kept as proof (no face recognition).')}</div></div>
       <label class="switch"><input type="checkbox" id="tSelfie" ${st.selfie !== false ? 'checked' : ''}><span></span></label></div>
     <div class="set-row"><div><b>${L('Satu telefon seorang pekerja', 'One phone per staff')}</b><div class="small muted">${L('Akaun dikunci pada telefon pertama yang log masuk.', 'Account locks to the first phone that logs in.')}</div></div>
       <label class="switch"><input type="checkbox" id="tDev" ${st.oneDevice ? 'checked' : ''}><span></span></label></div>
-    <div class="set-row"><div><b>${L('Butang Update Kerja (luar pejabat)', 'Work Update button (outside office)')}</b><div class="small muted">${L('Muncul hanya bila pekerja berada di luar kawasan pejabat. Lokasi GPS, kerja & gambar dikemas kini ke Jadual & Catatan.', 'Appears only when staff are outside the office area. GPS location, work & photo update Schedule & Notes.')}</div></div>
+    <div class="set-row"><div><b>${L('Butang Update Kerja (luar pejabat)', 'Work Update button (outside office)')}</b><div class="small muted">${L('Muncul bila pekerja di luar pejabat. Dikemas kini ke Jadual & Catatan.', 'Shows when staff are outside the office. Updates Schedule & Notes.')}</div></div>
       <label class="switch"><input type="checkbox" id="tVisit" ${st.visits ? 'checked' : ''}><span></span></label></div>
     <button class="btn btn-primary" id="saveWork" style="margin-top:.8rem">${L('Simpan Tetapan', 'Save Settings')}</button>
   </div>
@@ -1421,14 +1421,14 @@ function viewSettings() {
 
   <div class="card">
     <h3>${L('Jenis Cuti', 'Leave Types')}</h3>
-    <p class="small muted">${L('Kelayakan lalai setahun. Boleh diubah untuk setiap pekerja.', 'Default yearly entitlement. Can be changed per staff.')}</p>
+    <p class="small muted">${L('Kelayakan setahun. Boleh ubah ikut pekerja.', 'Default yearly entitlement. Can be changed per staff.')}</p>
     <div id="ltBox">${leaveTypes(c).map(ltRow).join('')}</div>
     <div class="row"><button class="btn btn-sm btn-plus" id="ltAdd">${icon('plus', 16)} ${L('Tambah Jenis Cuti', 'Add Leave Type')}</button>
       <button class="btn btn-primary btn-sm" id="ltSave">${L('Simpan', 'Save')}</button></div>
     <div class="sec-title">${L('Pro-rata & Bawa ke Hadapan', 'Pro-rata & Carry Forward')}</div>
-    <div class="set-row"><div><b>${L('Cuti tahunan pro-rata', 'Pro-rated annual leave')}</b><div class="small muted">${L('Pekerja yang mula bekerja tahun ini dapat cuti tahunan ikut bulan berkhidmat (perlu Tarikh Mula Kerja dalam profil).', 'Staff who joined this year get annual leave by months served (needs Start Date in the profile).')}</div></div>
+    <div class="set-row"><div><b>${L('Cuti tahunan pro-rata', 'Pro-rated annual leave')}</b><div class="small muted">${L('Pekerja baharu dapat cuti ikut bulan berkhidmat.', 'New staff get leave by months served.')}</div></div>
       <label class="switch"><input type="checkbox" id="lvPr" ${c.settings?.leaveProrata ? 'checked' : ''}><span></span></label></div>
-    <div class="set-row"><div><b>${L('Had bawa ke hadapan (hari)', 'Carry-forward limit (days)')}</b><div class="small muted">${L('Baki cuti tahunan maksimum yang boleh dibawa ke tahun baharu.', 'Maximum unused annual leave carried into the new year.')}</div></div>
+    <div class="set-row"><div><b>${L('Had bawa ke hadapan (hari)', 'Carry-forward limit (days)')}</b><div class="small muted">${L('Baki maksimum dibawa ke tahun baharu.', 'Maximum unused annual leave carried into the new year.')}</div></div>
       <input class="input" type="number" min="0" step="0.5" id="lvCarryMax" value="${c.settings?.carryMax ?? 5}" style="max-width:100px"></div>
     <div class="row"><button class="btn btn-primary btn-sm" id="lvSave">${L('Simpan', 'Save')}</button>
       <button class="btn btn-soft btn-sm" id="lvCarry">${L(`Kira baki bawa ke ${new Date().getFullYear()}`, `Calculate carry-forward into ${new Date().getFullYear()}`)}</button></div>
@@ -1436,7 +1436,7 @@ function viewSettings() {
 
   <div class="card">
     <h3>${L('Cuti Umum', 'Public Holidays')}</h3>
-    <p class="small muted">${L('Hari cuti umum tidak dikira tidak hadir, dan OT pada hari ini guna kadar cuti umum.', 'Holidays are not counted as absent, and OT on these days uses the holiday rate.')}</p>
+    <p class="small muted">${L('Tidak dikira tidak hadir. OT guna kadar cuti umum.', 'Not counted as absent. OT uses the holiday rate.')}</p>
     <div id="holBox">${[...(c.holidays || [])].sort((a, b) => a.date.localeCompare(b.date)).map(holRow).join('')}</div>
     <div class="row">
       <button class="btn btn-sm btn-plus" id="holAdd">${icon('plus', 16)} ${L('Tambah Cuti Umum', 'Add Holiday')}</button>
@@ -1444,13 +1444,13 @@ function viewSettings() {
       <button class="btn btn-sm btn-soft" id="holCopy">${L('Salin dari tahun lepas', 'Copy from last year')}</button>
       <button class="btn btn-primary btn-sm" id="holSave">${L('Simpan', 'Save')}</button>
     </div>
-    <p class="xs muted" style="margin-top:.5rem">${L('Cuti agama (Hari Raya, CNY, Deepavali dll.) berubah setiap tahun — sila tambah sendiri ikut kalendar rasmi negeri anda.', 'Religious holidays (Hari Raya, CNY, Deepavali etc.) change yearly — add them from your state\'s official calendar.')}</p>
+    <p class="xs muted" style="margin-top:.5rem">${L('Cuti perayaan berubah setiap tahun — tambah sendiri.', 'Festive holidays change yearly — add them yourself.')}</p>
   </div>
 
   ${isOwner() ? `<div class="card">
     <div class="card-head"><h3>${L('Admin & Penyelia', 'Admins & Supervisors')}</h3>
       <button class="btn btn-sm btn-plus" id="admAdd">${icon('plus', 16)} ${L('Tambah Admin', 'Add Admin')}</button></div>
-    <p class="small muted">${L('Pengurus: semua kecuali langganan & urus admin. Penyelia: dashboard, jadual, kelulusan, tugasan, laporan & pengumuman sahaja.', 'Manager: everything except subscription & admin management. Supervisor: dashboard, roster, approvals, tasks, reports & announcements only.')}</p>
+    <p class="small muted">${L('Pengurus: semua kecuali langganan & admin. Penyelia: operasi harian sahaja.', 'Manager: all except billing & admins. Supervisor: daily operations only.')}</p>
     <div id="admList"><div class="loader" style="min-height:60px"><span class="spin"></span></div></div>
   </div>` : ''}
 
@@ -1752,7 +1752,7 @@ function drawShiftTpl() {
   box.innerHTML = `
   <div class="card">
     <h3>${L('Templat Syif', 'Shift Templates')}</h3>
-    <p class="small muted">${L('Contoh: Pagi 07:00–15:00, Petang 15:00–23:00, Malam 23:00–07:00. Lajur: nama · masuk · keluar · rehat mula · rehat tamat · tenggang lewat (minit). Rehat kosong = ikut rehat syarikat.', 'E.g. Morning 07:00–15:00, Evening 15:00–23:00, Night 23:00–07:00. Columns: name · start · end · break from · break until · late grace (min).')}</p>
+    <p class="small muted">${L('Cth: Pagi 07:00–15:00, Petang 15:00–23:00, Malam 23:00–07:00.', 'E.g. Morning 07:00–15:00, Evening 15:00–23:00, Night 23:00–07:00.')}</p>
     <div class="dyn-row shd" style="grid-template-columns:2fr 1fr 1fr 1fr 1fr .8fr auto;background:none;border:0;padding-bottom:0">
       ${[L('Nama syif', 'Shift name'), L('Mula kerja', 'Start Work'), L('Tamat kerja', 'End Work'), L('Mula rehat', 'Start Break'), L('Tamat rehat', 'End Break'), L('Lewat (minit)', 'Late (min)')].map(t => `<span class="xs muted bold">${t}</span>`).join('')}<span style="width:36px"></span></div>
     <div id="shBox">${(S.company.shiftTemplates || []).map(shiftRow).join('')}</div>
@@ -1799,9 +1799,9 @@ async function drawWeek() {
         <button class="btn btn-sm btn-ghost" id="wkClear">${L('Kosongkan', 'Clear')}</button>
       </div>
     </div>
-    ${!tpls.length ? `<p class="small" style="color:var(--warn)">${L('Belum ada templat syif. Tambah di tab "Templat Syif" dahulu — atau guna waktu kerja biasa.', 'No shift templates yet. Add them in "Shift Templates" first — or use normal hours.')}</p>` : ''}
+    ${!tpls.length ? `<p class="small" style="color:var(--warn)">${L('Tiada templat syif. Tambah di tab "Templat Syif".', 'No shift templates. Add in "Shift Templates".')}</p>` : ''}
     <div id="wkGrid"><div class="loader" style="min-height:120px"><span class="spin"></span></div></div>
-    <p class="xs muted" style="margin-top:.6rem">${L('↺ = ikut biasa (syif biasa & hari kerja dalam profil pekerja). Pekerja yang syifnya tetap TIDAK perlu diubah di sini — tetapkan sekali sahaja di Pekerja → Edit → Syif biasa & Hari kerja. Guna <b>Jadual Auto</b> untuk syif bergilir. Tekan nama pekerja atau tajuk hari untuk ubah sekali gus.', '↺ = default (usual shift & work days in the staff profile). Staff with fixed shifts need NO changes here — set them once in Staff → Edit → Usual shift & Work days. Use <b>Auto Roster</b> for rotating shifts. Tap a staff name or day header to change in bulk.')}</p>
+    <p class="xs muted" style="margin-top:.6rem">${L('↺ = ikut profil pekerja. Syif bergilir? Guna <b>Jadual Auto</b>.', '↺ = staff profile default. Rotating shifts? Use <b>Auto Roster</b>.')}</p>
   </div>`;
   $('#wkPrev').onclick = () => { S.weekFrom = addDays(from, -7); drawWeek(); };
   $('#wkNext').onclick = () => { S.weekFrom = addDays(from, 7); drawWeek(); };
@@ -2000,7 +2000,7 @@ function leaveCalendar(box, month) {
           ${list.length > 4 ? `<div class="xs muted">+${list.length - 4}</div>` : ''}</div>`;
       }).join('')}
     </div>
-    <p class="xs muted" style="margin-top:.6rem">${L('Warna lebih gelap = lebih ramai bercuti pada hari itu. Semak sebelum meluluskan cuti baharu.', 'Darker = more people on leave that day. Check before approving new leave.')}</p></div>`;
+    <p class="xs muted" style="margin-top:.6rem">${L('Lebih gelap = lebih ramai bercuti.', 'Darker = more people on leave.')}</p></div>`;
   const shift = (k) => { const d = new Date(y, mo - 1 + k, 1); leaveCalendar(box, `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`); };
   $('#lcP').onclick = () => shift(-1); $('#lcN').onclick = () => shift(1);
 }
@@ -2197,7 +2197,7 @@ async function drawPayMgmt() {
       <div class="card"><h3>${L('OT tertinggi bulan ini', 'Highest OT this month')}</h3>
         ${topOt.length ? `<div class="table-wrap"><table><thead><tr><th>${L('Pekerja', 'Staff')}</th><th class="right">${L('Jam', 'Hours')}</th><th class="right">RM</th></tr></thead><tbody>
           ${topOt.map(o => `<tr><td>${esc(o.x.name)}</td><td class="right">${o.h}</td><td class="right">${money(o.rm)}</td></tr>`).join('')}</tbody></table></div>` : `<div class="empty small">${L('Tiada OT.', 'No OT.')}</div>`}
-        <p class="xs muted">${L('Ringkasan hanya mengira slip yang telah diluluskan. % = perubahan berbanding bulan sebelumnya (▲ kos naik).', 'Only approved slips are counted. % = change vs the previous month (▲ cost up).')}</p></div>
+        <p class="xs muted">${L('Slip diluluskan sahaja. % = banding bulan lepas.', 'Approved slips only. % = vs last month.')}</p></div>
     </div>`;
 }
 
@@ -2260,7 +2260,7 @@ async function drawPayrun() {
   if (!run) {
     $('#payOut').innerHTML = `<div class="card"><div class="empty">
       <p><b>${esc(periodLabel(period))}</b> — ${L('belum diproses.', 'not processed yet.')}</p>
-      <p class="small">${L('Sistem kira gaji asas, elaun (ikut senarai profil pekerja), OT diluluskan, cuti, pendahuluan & caruman. Finance semak setiap pekerja, lihat slip, kemudian luluskan — hanya slip yang diluluskan dihantar kepada pekerja.', 'The system calculates basic pay, allowances (from each staff profile), approved OT, leave, advances & contributions. Finance reviews each staff member, previews the slip, then approves — only approved slips are sent to staff.')}</p>
+      <p class="small">${L('Sistem kira gaji automatik. Semak, kemudian luluskan untuk hantar slip.', 'Pay is calculated automatically. Review, then approve to send slips.')}</p>
       <button class="btn btn-primary" id="genPay">${icon('money', 18)} ${L('Jana Gaji', 'Generate Payroll')}</button></div></div>`;
     $('#genPay').onclick = (e) => generatePayrun(period, e.currentTarget);
     return;
@@ -2314,8 +2314,8 @@ async function drawPayrun() {
         <span class="badge">${L('SIP', 'EIS')}: ${money(t.eis)}</span><span class="badge">SKBBK: ${money(t.skbbk)}</span><span class="badge">PCB: ${money(t.pcb)}</span>
       </div>
       <p class="xs muted" style="margin-top:.5rem">${S.paySub === 'draft'
-        ? L('Tekan "Butiran & Slip" untuk lihat kiraan automatik & pratonton slip. Pekerja TIDAK nampak draf — slip hanya dihantar selepas diluluskan.', 'Tap "Details & Slip" to see the automatic calculation & slip preview. Staff do NOT see drafts — slips are sent only after approval.')
-        : L('Slip di tab ini sudah dihantar kepada pekerja. "Tarik balik" memadam slip daripada app pekerja & kembalikan ke draf.', 'Slips in this tab have been sent to staff. "Withdraw" removes the slip from the staff app & returns it to draft.')}</p>
+        ? L('Pekerja tidak nampak draf. Slip dihantar selepas lulus.', 'Staff don\'t see drafts. Slips are sent after approval.')
+        : L('Slip sudah dihantar. "Tarik balik" = kembali ke draf.', 'Slips are sent. "Withdraw" = back to draft.')}</p>
     </div>`;
   $$('[data-psub]').forEach(b => b.onclick = () => { S.paySub = b.dataset.psub; drawPayrun(); });
   $$('[data-pcal]').forEach(b => b.onclick = () => staffCalendar(S.workers.find(w => w.id === b.dataset.pcal), period));
@@ -2330,7 +2330,7 @@ async function drawPayrun() {
   $('#payStat') && ($('#payStat').onclick = () => statFiles(period, approved));
   $('#payPrint') && ($('#payPrint').onclick = () => openPrint(payslipHtml(S.company, approved, period)) || toast(L('Benarkan pop-up untuk cetak.', 'Allow pop-ups to print.'), 'warn'));
   $('#regen') && ($('#regen').onclick = async (e) => {
-    if (!await confirmBox(L('Jana semula semua DRAF (suntingan & bonus dalam draf akan ditulis ganti). Slip yang sudah diluluskan tidak disentuh. Teruskan?', 'Regenerate all DRAFTS (edits & bonuses in drafts will be overwritten). Approved slips are untouched. Continue?'))) return;
+    if (!await confirmBox(L('Jana semula semua draf? Suntingan draf akan hilang.', 'Regenerate all drafts? Draft edits will be lost.'))) return;
     generatePayrun(period, e.currentTarget);
   });
 }
@@ -2462,7 +2462,7 @@ function bonusTool(period, drafts) {
   const basic = (x) => (x.earnings || []).filter(e => e.kind === 'basic').reduce((a, e) => a + e.amount, 0);
   const m = modal({
     title: L('Bonus / Insentif', 'Bonus / Incentive'), wide: true,
-    body: `<p class="small muted">${L('Pilihan — isi hanya jika ada bonus bulan ini. Nilai boleh diubah untuk setiap pekerja; kosongkan / 0 = tiada bonus.', 'Optional — fill only if there is a bonus this month. Values can be changed per staff; blank / 0 = no bonus.')}</p>
+    body: `<p class="small muted">${L('Pilihan. Kosong / 0 = tiada bonus.', 'Optional. Blank / 0 = no bonus.')}</p>
       <div class="grid3">
         <div class="field"><label class="lbl">${L('Nama bonus', 'Bonus name')}</label><input class="input" id="bnN" value="Bonus ${yr}"></div>
         <div class="field"><label class="lbl">${L('Kaedah', 'Method')}</label><select class="input" id="bnM"><option value="months">${L('Bulan gaji asas (cth: 1.5)', 'Months of basic pay (e.g. 1.5)')}</option><option value="fixed">${L('Amaun tetap (RM)', 'Fixed amount (RM)')}</option></select></div>
@@ -2721,11 +2721,11 @@ function statFiles(period, items) {
     title: `${L('Fail caruman', 'Contribution files')} · ${esc(periodLabel(period))}`, wide: true,
     body: `<p class="small muted" style="margin-top:0">${L(`Dijana daripada ${items.length} slip yang diluluskan. Muat naik ke portal masing-masing; portal akan menyemak fail sebelum diterima.`, `Generated from ${items.length} approved slips. Upload to each portal; the portal checks the file before accepting it.`)}</p>
       ${miss.length ? `<div class="card" style="border-color:var(--warn)"><b>⚠️ ${L('Lengkapkan dahulu di Tetapan → Profil Syarikat:', 'Complete first in Settings → Company Profile:')}</b> ${miss.map(esc).join(', ')}</div>` : ''}
-      <div class="set-row"><div><b>PERKESO + SIP (ASSIST 2.0)</b><div class="xs muted">${L('Fail teks gabungan PERKESO + SIP + SKBBK, format rasmi PERKESO 2026 (278 aksara sebaris). Portal ASSIST → Contribution → SOCSO + EIS → Text File.', 'Combined SOCSO + EIS + SKBBK text file, official PERKESO 2026 format (278 characters per line). ASSIST portal → Contribution → SOCSO + EIS → Text File.')}</div></div>
+      <div class="set-row"><div><b>PERKESO + SIP (ASSIST 2.0)</b><div class="xs muted">${L('Untuk portal ASSIST PERKESO (PERKESO + SIP).', 'For the PERKESO ASSIST portal (SOCSO + EIS).')}</div></div>
         <button class="btn btn-sm btn-primary" id="sfSocso">${icon('dl', 16)} .txt</button></div>
-      <div class="set-row"><div><b>LHDN CP39 (e-Data PCB)</b><div class="xs muted">${L('Fail teks PCB bulanan (Header + Detail). e-Data PCB → Muat naik / Semak Fail Teks. Hanya pekerja yang ada PCB / CP38.', 'Monthly PCB text file (Header + Detail). e-Data PCB → Upload / Check Text File. Only staff with PCB / CP38.')}</div></div>
+      <div class="set-row"><div><b>LHDN CP39 (e-Data PCB)</b><div class="xs muted">${L('Untuk e-Data PCB LHDN.', 'For LHDN e-Data PCB.')}</div></div>
         <button class="btn btn-sm btn-primary" id="sfPcb">${icon('dl', 16)} .txt</button></div>
-      <div class="set-row"><div><b>KWSP Borang A</b><div class="xs muted">${L('Senarai caruman (No. ahli, IC, nama, upah, syer majikan & pekerja) dalam Excel — untuk semakan / isi di i-Akaun Majikan, dan boleh dicetak.', 'Contribution list (member no., IC, name, wages, employer & employee share) in Excel — for checking / entering in i-Akaun Employer, and printable.')}</div></div>
+      <div class="set-row"><div><b>KWSP Borang A</b><div class="xs muted">${L('Senarai caruman KWSP untuk i-Akaun Majikan.', 'EPF contribution list for i-Akaun Employer.')}</div></div>
         <button class="btn btn-sm btn-primary" id="sfEpf">${icon('dl', 16)} Excel</button></div>`,
     actions: [{ label: L('Tutup', 'Close') }]
   });
@@ -2792,7 +2792,7 @@ function drawPaySettings() {
         <option value="percent" ${P.statMode === 'percent' ? 'selected' : ''}>${L('Peratus manual (isi sendiri)', 'Manual percentage (enter yourself)')}</option>
       </select></div>
     <div id="pModeTable" class="${P.statMode === 'percent' ? 'hide' : ''}">
-      <p class="small muted">${L('Kadar semasa (ubah bila kerajaan menukar kadar). Julat & pembundaran ikut jadual rasmi.', 'Current rates (change when the government updates them). Bands & rounding follow the official tables.')}</p>
+      <p class="small muted">${L('Ubah bila kadar kerajaan berubah.', 'Change when official rates change.')}</p>
       ${(() => { const R = { ...STAT_RATES, ...(P.statRates || {}) }; const n = (k, step = '0.01') => `<input class="input" type="number" step="${step}" min="0" data-sr="${k}" value="${R[k] ?? ''}" style="max-width:110px">`;
         return `<div class="table-wrap"><table class="rate-tbl"><thead><tr><th></th><th>${L('Pekerja (%)', 'Employee (%)')}</th><th>${L('Majikan (%)', 'Employer (%)')}</th></tr></thead><tbody>
           <tr><td>${L('Had gaji KWSP (RM)', 'EPF pay limit (RM)')}</td><td colspan="2">${n('epfErLimit', '1')}</td></tr>
@@ -2855,7 +2855,7 @@ function drawPaySettings() {
   </div>
   <div class="card">
     <h3>${L('Elaun & Caruman', 'Allowances & Contributions')}</h3>
-    <p class="small muted">${L('Senarai ini diambil terus daripada elaun dalam profil pekerja. Finance hanya tandakan sama ada setiap elaun dikenakan KWSP / PERKESO — gaji dikira automatik.', 'This list comes straight from the allowances in staff profiles. Finance just ticks whether each allowance is subject to EPF / SOCSO — payroll calculates automatically.')}</p>
+    <p class="small muted">${L('Tanda elaun yang dikenakan KWSP / PERKESO.', 'Tick allowances subject to EPF / SOCSO.')}</p>
     <div id="alBox"></div>
     <div class="row" style="margin-top:.6rem"><input class="input grow" id="alNew" style="max-width:280px" placeholder="${L('Tambah nama elaun lain', 'Add another allowance name')}">
       <button class="btn btn-sm btn-plus" id="alAdd">${icon('plus', 16)} ${L('Tambah', 'Add')}</button>
@@ -2874,7 +2874,7 @@ function drawPaySettings() {
 
   <div class="card">
     <h3>${L('Borang Tuntutan — Kadar & Projek', 'Claim Form — Rates & Projects')}</h3>
-    <p class="small muted">${L('Kadar ini digunakan dalam borang tuntutan bulanan pekerja (Justification, Allowance & Claim Form).', 'These rates are used in the staff monthly claim form (Justification, Allowance & Claim Form).')}</p>
+    <p class="small muted">${L('Kadar untuk borang tuntutan pekerja.', 'Rates for the staff claim form.')}</p>
     <div class="grid3">
       <div class="field"><label class="lbl">Mileage (RM/km)</label><input class="input" type="number" step="0.01" min="0" id="crKm" value="${claimRates(c).km}"></div>
       <div class="field"><label class="lbl">Outstation (RM)</label><input class="input" type="number" step="0.01" min="0" id="crOut" value="${claimRates(c).outstation}"></div>
@@ -2891,7 +2891,7 @@ function drawPaySettings() {
 
   <div class="card">
     <h3>${L('Potongan Gaji', 'Salary Deductions')}</h3>
-    <p class="small muted">${L('Senarai potongan pilihan. Aktifkan untuk setiap pekerja di profil pekerja.', 'Optional deductions. Enable per staff in the staff profile.')}</p>
+    <p class="small muted">${L('Aktifkan untuk pekerja di profil pekerja.', 'Optional deductions. Enable per staff in the staff profile.')}</p>
     <div id="sdBox"></div>
     <div class="row"><button type="button" class="btn btn-sm btn-plus" id="sdAdd">${icon('plus', 16)} ${L('Tambah potongan', 'Add deduction')}</button>
       <button class="btn btn-primary btn-sm" id="sdSave">${L('Simpan', 'Save')}</button></div>
@@ -2899,7 +2899,7 @@ function drawPaySettings() {
 
   <div class="card">
     <h3>${L('PCB / Cukai Bulanan Pekerja', 'Monthly PCB / Tax per Staff')}</h3>
-    <p class="small muted">${L('<b>Auto</b>: PCB dikira setiap bulan ikut formula berkomputer LHDN (gaji, KWSP, bonus, kategori, anak & jumlah terkumpul tahun ini). Tekan <b>Profil cukai</b> untuk isi kategori & anak (ikut borang TP1 / maklumat pekerja). <b>Manual</b>: isi amaun tetap (cth. dari Kalkulator PCB LHDN). Kosong = tiada PCB.', '<b>Auto</b>: PCB is calculated monthly using the LHDN computerised formula (pay, EPF, bonus, category, children & year-to-date totals). Tap <b>Tax profile</b> to set category & children (from TP1 / staff details). <b>Manual</b>: a fixed amount (e.g. from the LHDN PCB Calculator). Blank = no PCB.')}</p>
+    <p class="small muted">${L('<b>Auto</b>: ikut formula LHDN. <b>Manual</b>: amaun tetap. Kosong = tiada PCB.', '<b>Auto</b>: LHDN formula. <b>Manual</b>: fixed amount. Blank = no PCB.')}</p>
     <div class="table-wrap"><table><thead><tr><th>${L('Pekerja', 'Staff')}</th><th>${L('Gaji asas', 'Basic pay')}</th><th>${L('Kaedah', 'Method')}</th><th>${L('PCB manual (RM)', 'Manual PCB (RM)')}</th><th></th></tr></thead><tbody>
       ${S.workers.filter(w => w.active !== false).map(w => {
         const cfg = (c.pcbMap || {})[w.id], auto = cfg && typeof cfg === 'object' && cfg.mode === 'auto';
@@ -2911,7 +2911,7 @@ function drawPaySettings() {
       }).join('')}</tbody></table></div>
     <div class="row"><button class="btn btn-primary btn-sm" id="pcbSave">${L('Simpan PCB', 'Save PCB')}</button>
       <button class="btn btn-ghost btn-sm" id="pcbAllAuto">${L('Tukar semua ke Auto', 'Switch all to Auto')}</button></div>
-    <p class="xs muted" style="margin-top:.5rem">${L('Nota: PCB Auto ialah kiraan anggaran ikut formula LHDN (pelepasan wajib, KWSP had RM4,000, rebat RM400, zakat). Pelepasan lain (insurans, perubatan dll.) tidak diambil kira — sama seperti Jadual PCB. 2027 guna kadar cadangan Bajet 2027. Semak dengan Kalkulator PCB LHDN jika ragu.', 'Note: Auto PCB is an estimate using the LHDN formula (mandatory reliefs, EPF cap RM4,000, RM400 rebate, zakat). Other reliefs (insurance, medical etc.) are not included — same as the PCB Schedule. 2027 uses the proposed Budget 2027 rates. Check with the LHDN PCB Calculator if unsure.')}</p>
+    <p class="xs muted" style="margin-top:.5rem">${L('PCB Auto ialah anggaran. Semak Kalkulator PCB LHDN jika ragu.', 'Auto PCB is an estimate. Check the LHDN PCB Calculator if unsure.')}</p>
   </div>
 `;
   const pcbCfg = {};
@@ -3251,7 +3251,7 @@ async function viewHR() {
         <div class="field"><label class="lbl">${L('Hari terakhir', 'Last day')}</label><input class="input" type="date" id="exLast" value="${esc(hr.exit?.lastDay || '')}"></div>
       </div>
       <div class="field"><label class="lbl">${L('Catatan / gaji akhir', 'Notes / final pay')}</label><textarea class="input" id="exNote" style="min-height:60px">${esc(hr.exit?.note || '')}</textarea></div>
-      <p class="xs muted">${L('Gaji akhir: proses gaji bulan terakhir seperti biasa (kehadiran dikira sehingga hari terakhir). Nyahaktifkan pekerja selepas hari terakhir.', 'Final pay: run the last month payroll as usual (attendance counts up to the last day). Deactivate the staff after the last day.')}</p>
+      <p class="xs muted">${L('Proses gaji akhir seperti biasa, kemudian nyahaktifkan pekerja.', 'Run final pay as usual, then deactivate the staff.')}</p>
       <button class="btn btn-primary btn-sm" id="exSave">${L('Simpan', 'Save')}</button>
     </div>`;
   const hrRef = doc(db, 'companies', S.cid, 'hr', w.id);
@@ -3338,7 +3338,7 @@ function addAdmin() {
     body: `<div class="field"><label class="lbl">${L('E-mel', 'Email')}</label><input class="input" type="email" id="aE"></div>
       <div class="field"><label class="lbl">${L('Kata laluan sementara (min 6)', 'Temporary password (min 6)')}</label><input class="input" id="aP" value="${randPin()}${randPin().slice(0, 2)}"></div>
       <div class="field"><label class="lbl">${L('Peranan', 'Role')}</label><select class="input" id="aR">${opts([['manager', L('Pengurus', 'Manager')], ['supervisor', L('Penyelia', 'Supervisor')]], 'supervisor')}</select></div>
-      <p class="xs muted">${L('Admin baharu log masuk di halaman admin dengan e-mel & kata laluan ini, kemudian boleh tukar kata laluan melalui "Lupa kata laluan".', 'The new admin logs in on the admin page with this email & password, and can change it via "Forgot password".')}</p>`,
+      <p class="xs muted">${L('Admin baharu log masuk dengan e-mel & kata laluan ini.', 'The new admin logs in with this email & password.')}</p>`,
     actions: [{ label: L('Batal', 'Cancel') }, {
       label: L('Tambah', 'Add'), cls: 'btn-primary', onClick: async ({ el }) => {
         const email = $('#aE', el).value.trim(), pw = $('#aP', el).value;
@@ -3394,7 +3394,7 @@ async function drawEA() {
   box.innerHTML = `<div class="card"><div class="row between"><div class="row"><label class="lbl" style="margin:0">${L('Tahun', 'Year')}</label>
     <input class="input" type="number" id="eaY" value="${S.eaYear}" style="width:110px"></div>
     <button class="btn btn-sm btn-ghost" id="eaPrint">${icon('print', 16)} ${L('Cetak semua penyata', 'Print all statements')}</button></div>
-    <p class="xs muted">${L('Ringkasan daripada slip gaji yang telah dikunci — untuk membantu mengisi Borang EA rasmi LHDN. Ini bukan Borang EA rasmi.', 'Summary from locked payslips — to help you fill the official LHDN EA form. This is not the official EA form.')}</p>
+    <p class="xs muted">${L('Panduan isi Borang EA. Bukan borang rasmi.', 'Guide for the EA form. Not the official form.')}</p>
     <div id="eaOut"><div class="loader" style="min-height:100px"><span class="spin"></span></div></div></div>`;
   $('#eaY').onchange = (e) => { S.eaYear = e.target.value; drawEA(); };
   try {
@@ -3737,7 +3737,7 @@ function openClaimAdmin(cl, after) {
   const decideClaim = (ok) => ok === 'check' ? modal({
     title: L('Semak tuntutan', 'Check claim'),
     body: `<p class="small">${esc(cl.name)} · ${esc(cl.month)} · <b>${money(X.reimbursement)}</b></p>
-      <p class="xs muted">${L('Selepas disemak, tuntutan dihantar kepada finance/boss untuk kelulusan.', 'After checking, the claim goes to finance/boss for approval.')}</p>
+      <p class="xs muted">${L('Selepas semak, dihantar untuk kelulusan.', 'After checking, the claim goes to finance/boss for approval.')}</p>
       <div class="field"><label class="lbl">${L('Disemak oleh (nama)', 'Checked by (name)')}</label><input class="input" id="dBy" value="${esc(S.user.displayName || S.user.email || '')}"></div>
       <div class="field"><label class="lbl">${L('Catatan (pilihan)', 'Note (optional)')}</label><textarea class="input" id="dN" maxlength="300" style="min-height:60px"></textarea></div>`,
     actions: [{ label: L('Batal', 'Cancel') }, {
@@ -3796,17 +3796,17 @@ function autoRoster(from, preIds, preWeeks = 4) {
   const m = modal({
     title: L('Jadual Auto', 'Auto Roster'), wide: true,
     body: `
-      <p class="small muted">${L('Pilih pekerja, susunan syif dan hari rehat. Sistem isi jadual untuk beberapa minggu sekali gus.', 'Pick staff, shift order and rest days. The system fills the roster for several weeks at once.')}</p>
+      <p class="small muted">${L('Pilih pekerja, syif & hari rehat. Jadual diisi automatik.', 'Pick staff, shifts & rest days. Roster fills automatically.')}</p>
       <div class="sec-title">1. ${L('Pekerja', 'Staff')}</div>
       <div class="row" style="margin-bottom:.4rem"><button type="button" class="btn btn-sm btn-ghost" id="arAll">${L('Pilih semua', 'Select all')}</button><button type="button" class="btn btn-sm btn-ghost" id="arNone">${L('Kosongkan', 'None')}</button>
         ${depts.map(d => `<button type="button" class="btn btn-sm btn-soft" data-ardept="${esc(d)}">${esc(d)}</button>`).join('')}</div>
       <div class="chips" style="max-height:170px;overflow:auto">${workers.map(w => `<label class="check" style="min-width:210px"><input type="checkbox" data-arw="${esc(w.id)}" ${preIds.includes(w.id) ? 'checked' : ''}>${esc(w.name)} <span class="xs muted mono">${esc(w.id)}</span></label>`).join('')}</div>
 
       <div class="sec-title">2. ${L('Susunan syif', 'Shift order')}</div>
-      <p class="xs muted">${L('Satu syif = syif tetap. Dua atau lebih = bergilir mengikut minggu (cth: Pagi → Petang → Malam).', 'One shift = fixed. Two or more = rotate weekly (e.g. Morning → Evening → Night).')}</p>
+      <p class="xs muted">${L('1 syif = tetap. 2+ = bergilir mingguan.', '1 shift = fixed. 2+ = weekly rotation.')}</p>
       <div id="arSeq" class="stack"></div>
       <button type="button" class="btn btn-sm btn-plus" id="arAdd">${icon('plus', 16)} ${L('Tambah syif dalam giliran', 'Add shift to rotation')}</button>
-      <label class="check" style="margin-top:.5rem"><input type="checkbox" id="arStag" checked>${L('Agihkan sama rata (pekerja bermula pada syif berbeza supaya setiap syif ada orang)', 'Spread evenly (staff start on different shifts so every shift is covered)')}</label>
+      <label class="check" style="margin-top:.5rem"><input type="checkbox" id="arStag" checked>${L('Agih sama rata', 'Spread evenly')}</label>
 
       <div class="sec-title">3. ${L('Hari rehat', 'Rest days')}</div>
       <select class="input" id="arRestMode" style="max-width:360px">
@@ -3963,7 +3963,7 @@ function importWorkers() {
       <ol class="small" style="padding-left:1.2rem;line-height:1.7">
         <li>${L('Muat turun templat & isi satu baris seorang pekerja.', 'Download the template & fill one row per staff member.')} <button type="button" class="btn btn-sm btn-soft" id="impTpl">${icon('dl', 16)} ${L('Templat Excel', 'Excel template')}</button></li>
         <li>${L('Pilih fail yang sudah diisi. Semak pratonton.', 'Choose the filled file. Check the preview.')}</li>
-        <li>${L('Tekan Import. ID & PIN dijana automatik — muat turun senarai untuk diberi kepada pekerja.', 'Press Import. IDs & PINs are generated — download the list to give to staff.')}</li>
+        <li>${L('Tekan Import. ID & PIN dijana automatik.', 'Press Import. IDs & PINs are auto-generated.')}</li>
       </ol>
       <input type="file" class="input" id="impFile" accept=".xlsx,.xls,.csv">
       <div id="impPrev" style="margin-top:.8rem"></div>`,
@@ -4021,7 +4021,7 @@ function importWorkers() {
     } catch (err) { toast(authErr(err), 'bad'); }
     const good = out.filter(o => o.ok);
     prev.innerHTML = `<p><b>${good.length}</b> ${L('pekerja berjaya diimport', 'staff imported')}${out.length - good.length ? ` · <span style="color:var(--bad)">${out.length - good.length} ${L('gagal', 'failed')}</span>` : ''}.</p>
-      <p class="small muted">${L('Muat turun senarai ID & PIN sekarang — PIN tidak boleh dilihat semula (boleh reset kemudian).', 'Download the ID & PIN list now — PINs cannot be viewed again (can be reset later).')}</p>
+      <p class="small muted">${L('Muat turun senarai sekarang. PIN tidak boleh dilihat semula.', 'Download the list now. PINs can\'t be viewed again.')}</p>
       <button type="button" class="btn btn-primary" id="impDl">${icon('dl', 16)} ${L('Muat turun ID & PIN', 'Download IDs & PINs')}</button>`;
     $('#impDl', el).onclick = () => {
       const aoa = [[S.company.name], [L('Akaun pekerja — log masuk di ', 'Staff accounts — log in at ') + location.origin + '/worker'], [], ['ID', L('Nama', 'Name'), L('Telefon', 'Phone'), L('PIN sementara', 'Temporary PIN'), L('Status', 'Status')],
@@ -4121,7 +4121,7 @@ async function staffCalendar(w, month) {
         ${x.auto ? `<span class="cal-s" style="color:var(--warn)">AUTO</span>` : ''}
         ${x.tr.length || x.recs.some(r => r.type === 'visit') ? '<i></i>' : ''}</button>`).join('')}
     </div>
-    <p class="xs muted" style="margin:.4rem 0">${L('Tekan tarikh untuk butiran: masuk/keluar, lokasi, OT, cuti & catatan. OT dengan "?" belum diluluskan. • = ada rekod lokasi luar.', 'Tap a date for details: in/out, locations, OT, leave & notes. OT with "?" is not yet approved. • = has outside-location records.')}</p>
+    <p class="xs muted" style="margin:.4rem 0">${L('Tekan tarikh untuk butiran. "?" = OT belum lulus.', 'Tap a date for details. "?" = OT not approved.')}</p>
     <div id="scDay"></div>`;
   $('#scPrev', el).onclick = () => { m.close(); const d = new Date(y, mo - 2, 1); staffCalendar(w, `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`); };
   $('#scNext', el).onclick = () => { m.close(); const d = new Date(y, mo, 1); staffCalendar(w, `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`); };

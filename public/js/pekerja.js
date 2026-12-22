@@ -218,9 +218,9 @@ function pdpaConsent() {
       body: `<p class="small">${L(`<b>${esc(S.company.name)}</b> menggunakan ProAttendance untuk merekod kehadiran, cuti, tuntutan dan gaji anda.`, `<b>${esc(S.company.name)}</b> uses ProAttendance to record your attendance, leave, claims and pay.`)}</p>
         <ul class="small" style="padding-left:1.1rem;line-height:1.6">
           <li>${L('<b>Lokasi GPS</b> direkod semasa punch & Update Kerja.', '<b>GPS location</b> is recorded when punching & sending a Work Update.')}</li>
-          ${S.company.settings?.trail ? `<li>${L('Majikan anda mengaktifkan <b>jejak lokasi waktu kerja</b>: lokasi direkod lebih kurang setiap 2 jam semasa bekerja (bukan semasa rehat, tidak selepas tamat kerja), hanya jika anda berpindah lebih 100 m. Ia membantu rekod tapak & tuntutan perjalanan anda.', 'Your employer has turned on the <b>work-hours location trail</b>: your location is recorded about every 2 hours while working (not on break, not after work), only if you moved more than 100 m. It helps your site records & travel claims.')}</li>` : ''}
+          ${S.company.settings?.trail ? `<li>${L('<b>Jejak lokasi</b> aktif: lokasi direkod ~2 jam sekali semasa kerja sahaja.', '<b>Location trail</b> is on: saved ~every 2 hours during work only.')}</li>` : ''}
           <li>${L('<b>Swafoto</b> semasa punch (jika diaktifkan majikan).', '<b>Selfie</b> when punching (if enabled by your employer).')}</li>
-          <li>${L('Data gaji, cuti & tuntutan hanya dilihat oleh majikan anda & anda sendiri. Tidak dijual.', 'Pay, leave & claim data is seen only by your employer & you. Never sold.')}</li>
+          <li>${L('Data anda hanya dilihat oleh anda & majikan.', 'Your data is seen only by you & your employer.')}</li>
         </ul>
         <p class="small"><a href="/privasi.html" target="_blank">${L('Baca Notis Privasi penuh', 'Read the full Privacy Notice')} →</a></p>`,
       actions: [
@@ -288,7 +288,7 @@ function offerPasskey() {
   pkPrep('reg');
   modal({
     title: L('Log masuk lebih mudah?', 'Easier login?'),
-    body: `<p>${L('Aktifkan log masuk dengan <b>cap jari, Face ID atau kunci skrin telefon</b>. Lain kali tidak perlu ingat PIN.', 'Enable login with <b>fingerprint, Face ID or your phone screen lock</b>. Next time no need to remember your PIN.')}</p>`,
+    body: `<p>${L('Log masuk dengan <b>cap jari / Face ID</b>. Tak perlu ingat PIN.', 'Log in with <b>fingerprint / Face ID</b>. No PIN needed.')}</p>`,
     actions: [{ label: L('Nanti', 'Later') }, { label: L('Aktifkan', 'Enable'), cls: 'btn-primary', onClick: () => { passkeyRegister(null); } }]
   });
 }
@@ -326,7 +326,7 @@ onAuthStateChanged(auth, async (u) => {
     const upd = { lastLogin: serverTimestamp() };
     if (S.company.settings?.oneDevice) {
       if (S.worker.deviceId && S.worker.deviceId !== dev) {
-        return renderBlocked(L('Akaun ini telah didaftarkan pada telefon lain. Minta majikan anda untuk reset telefon.', 'This account is registered to another phone. Ask your employer to reset the phone.'));
+        return renderBlocked(L('Akaun ini di telefon lain. Minta majikan reset.', 'Account is on another phone. Ask your employer to reset.'));
       }
       if (!S.worker.deviceId) upd.deviceId = dev;
     }
@@ -770,7 +770,7 @@ function visitForm() {
   let photo = null;
   const m = modal({
     title: L('Update Kerja', 'Work Update'),
-    body: `<p class="small muted">${L('Anda di luar kawasan pejabat. Rekod lokasi & kerja semasa — dikemas kini terus ke Jadual & Catatan hari ini. Tidak menjejaskan jam kerja.', 'You are outside the office area. Record your current location & work — updates today\'s Schedule & Notes directly. Does not affect work hours.')}</p>
+    body: `<p class="small muted">${L('Anda di luar pejabat. Rekod lokasi & kerja semasa.', 'You are outside the office. Record your location & work.')}</p>
       <div class="field"><label class="lbl">${L('Lokasi / tapak / pelanggan', 'Location / site / client')}</label><input class="input" id="vn" maxlength="100" list="projList"></div>
       <datalist id="projList">${(S.company.projects || []).map(p => `<option value="${esc(p)}">`).join('')}</datalist>
       <div class="field"><label class="lbl">${L('Kerja yang dibuat', 'Work done')}</label><textarea class="input" id="vt" maxlength="500" style="min-height:60px"></textarea></div>
@@ -874,7 +874,7 @@ function planNote(date, after) {
   const isToday = date === todayStr();
   const m = modal({
     title: `📍 ${fmtDate(date, { weekday: 'long', day: 'numeric', month: 'long' })}`,
-    body: `<p class="small muted" style="margin-top:0">${L('Senaraikan tempat / tapak yang anda pergi hari ini. Boleh tambah lebih dari satu. Majikan boleh lihat.', 'List the places / sites you go to on this day. You can add more than one. Your employer can see it.')}</p>
+    body: `<p class="small muted" style="margin-top:0">${L('Senarai tempat yang anda pergi. Boleh lebih dari satu.', 'Places you go to. You can add more than one.')}</p>
       <div id="plBox"></div>
       <div class="row" style="margin-top:.4rem">
         <button type="button" class="btn btn-sm btn-plus" id="plAdd">${icon('plus', 16)} ${L('Tambah tempat', 'Add place')}</button>
@@ -1431,7 +1431,7 @@ function journeyForm(cl, j = {}, idx = null, after) {
         <div class="field"><label class="lbl">Purpose of Journey (${L('projek', 'project')})</label><input class="input" id="jp" list="projList" value="${esc(j.project || '')}"></div>
       </div>
       <div class="sec-title" style="margin-top:.2rem">Journey From/To</div>
-      <p class="xs muted" style="margin-top:-.3rem">${L('Pilih tempat tersimpan, tekan 📍 untuk lokasi semasa, atau tampal koordinat / pautan Google Maps. Jarak & RM dikira automatik.', 'Pick a saved place, tap 📍 for current location, or paste coordinates / a Google Maps link. Distance & RM are calculated automatically.')}</p>
+      <p class="xs muted" style="margin-top:-.3rem">${L('Pilih tempat atau tekan 📍. Jarak & RM dikira automatik.', 'Pick a place or tap 📍. Distance & RM are automatic.')}</p>
       <div id="jPts"></div>
       <div class="row" style="margin-top:.2rem"><button type="button" class="btn btn-sm btn-plus" id="jAddPt">${icon('plus', 16)} ${L('Tambah hentian (sebelum Tamat)', 'Add stop (before End)')}</button>
         <button type="button" class="btn btn-sm btn-soft" id="jTrail">${icon('pin', 16)} ${L('Isi dari jejak lokasi', 'Fill from location trail')}</button></div>
@@ -1667,7 +1667,7 @@ function submitClaim(month) {
   const noPic = (cl.purchases || []).filter(p => !p.fileId).length;
   modal({
     title: L('Semak & hantar tuntutan', 'Review & submit claim'),
-    body: `<p class="small muted">${L('Pastikan semua maklumat betul. Selepas dihantar, tuntutan tidak boleh diubah kecuali ditolak oleh majikan.', 'Make sure everything is correct. After submitting, the claim cannot be changed unless your employer rejects it.')}</p>
+    body: `<p class="small muted">${L('Pastikan betul. Tuntutan tidak boleh diubah selepas hantar.', 'Check first. Claims can\'t be changed after submitting.')}</p>
       <div class="set-row"><span>${L('Perjalanan', 'Journeys')}</span><b>${(cl.journeys || []).length}</b></div>
       <div class="set-row"><span>${L('Resit SST', 'SST receipts')}</span><b>${(cl.purchases || []).length}</b></div>
       <div class="set-row"><span>${L('Elaun', 'Allowances')}</span><b>${(cl.allowances || []).length}</b></div>
@@ -1695,7 +1695,7 @@ function swapForm() {
   const t = todayStr();
   modal({
     title: L('Tukar Syif', 'Swap Shift'),
-    body: `<p class="small muted">${L('Tukar syif anda pada tarikh tersebut dengan syif rakan sekerja. Majikan perlu luluskan.', 'Swap your shift on that date with a colleague’s shift. Employer approval needed.')}</p>
+    body: `<p class="small muted">${L('Tukar syif dengan rakan. Perlu kelulusan majikan.', 'Swap shifts with a colleague. Needs approval.')}</p>
       <div class="field"><label class="lbl">${L('Tarikh', 'Date')}</label><input class="input" type="date" id="sd" min="${t}" value="${t}"></div>
       <div class="field"><label class="lbl">${L('ID pekerja rakan', 'Colleague staff ID')}</label><input class="input id-input" id="sw" placeholder="${esc(S.me.workerId.replace(/\d+$/, ''))}002"></div>
       <div class="field"><label class="lbl">${L('Sebab', 'Reason')}</label><textarea class="input" id="sr" maxlength="300" style="min-height:60px"></textarea></div>`,
