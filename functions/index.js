@@ -143,7 +143,7 @@ async function settle(paymentId) {
   // Semak status sebenar terus dari ToyyibPay (jangan percaya callback sahaja)
   const res = await fetch(`${TOYYIB}/index.php/api/getBillTransactions`, {
     method: 'POST',
-    body: new URLSearchParams({ billCode: p.billCode })
+    body: new URLSearchParams({ billCode: p.billCode, userSecretKey: TOYYIB_KEY.value() })
   });
   const text = await res.text();
   let tx = [];
@@ -167,14 +167,14 @@ async function settle(paymentId) {
     if (p.promo) t.set(db.doc(`promos/${p.promo}`), { used: true, usedBy: p.cid, usedByName: cs.data()?.name || '', usedAt: FieldValue.serverTimestamp() }, { merge: true });
     t.update(pRef, {
       status: 'paid', paidAt: FieldValue.serverTimestamp(),
-      refNo: paid.billpaymentInvoiceNo || '', newExpiry: Timestamp.fromDate(base)
+      refNo: paid.billpaymentInvoiceNo || '', channel: paid.billpaymentChannel || '', newExpiry: Timestamp.fromDate(base)
     });
   });
   return { status: 'paid' };
 }
 
 // Callback dari ToyyibPay (POST form)
-exports.pa_toyyibCallback = onRequest({ region: REGION }, async (req, res) => {
+exports.pa_toyyibCallback = onRequest({ region: REGION, secrets: [TOYYIB_KEY] }, async (req, res) => {
   try {
     const id = req.body?.order_id || req.query?.order_id;
     if (!id) { res.status(400).send('missing order_id'); return; }
@@ -187,7 +187,7 @@ exports.pa_toyyibCallback = onRequest({ region: REGION }, async (req, res) => {
 });
 
 // Semakan dari halaman admin selepas kembali dari ToyyibPay
-exports.pa_checkPayment = onCall({ region: REGION }, async (req) => {
+exports.pa_checkPayment = onCall({ region: REGION, secrets: [TOYYIB_KEY] }, async (req) => {
   const me = await requireAdmin(req);
   const id = String(req.data?.id || '');
   const s = await db.doc(`payments/${id}`).get();
