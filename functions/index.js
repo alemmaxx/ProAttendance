@@ -102,13 +102,24 @@ exports.pa_createBill = onCall({ region: REGION, secrets: [TOYYIB_KEY] }, async 
     billEmail: req.auth.token.email || comp.ownerEmail || 'noreply@proattendance.app',
     billPhone: phone,
     billPaymentChannel: '0',
-    billExpiryDays: '3'
+    billExpiryDays: '3',
+    enableDuitNowQR: '1', // FPX + DuitNow QR
+    chargeDuitNowQR: '0'
   });
 
-  const res = await fetch(`${TOYYIB}/index.php/api/createBill`, { method: 'POST', body });
-  const text = await res.text();
-  let billCode = null;
-  try { billCode = JSON.parse(text)?.[0]?.BillCode; } catch { /* abaikan */ }
+  const make = async () => {
+    const r = await fetch(`${TOYYIB}/index.php/api/createBill`, { method: 'POST', body });
+    const t = await r.text();
+    let code = null;
+    try { code = JSON.parse(t)?.[0]?.BillCode; } catch { /* abaikan */ }
+    return { code, t };
+  };
+  let { code: billCode, t: text } = await make();
+  if (!billCode && /duitnow/i.test(text)) { // akaun belum benarkan QR → FPX sahaja
+    console.warn('createBill tanpa DuitNow:', text.slice(0, 200));
+    body.delete('enableDuitNowQR'); body.delete('chargeDuitNowQR');
+    ({ code: billCode, t: text } = await make());
+  }
   if (!billCode) {
     console.error('ToyyibPay createBill gagal:', text);
     throw new HttpsError('internal', 'Gagal mencipta bil bayaran.');

@@ -477,7 +477,7 @@ function renderPlans(box) {
       <div class="xs muted">≈ ${money(pr / m)} / ${L('bulan', 'month')}</div>
       <button class="btn btn-primary btn-block" style="margin-top:.7rem" data-plan="${k}">${L('Bayar', 'Pay')}</button>
     </div>`).join('')}</div>
-    <p class="xs muted center" style="margin-top:.6rem">${L('Bayaran selamat melalui FPX / kad.', 'Secure payment via FPX / card.')}</p>`;
+    <p class="xs muted center" style="margin-top:.6rem">${L('Bayar melalui FPX atau DuitNow QR.', 'Pay via FPX or DuitNow QR.')}</p>`;
   $$('[data-plan]', box).forEach(b => b.onclick = async () => {
     busy(b, true);
     try {
@@ -1696,7 +1696,7 @@ function receiptHtml(p) {
     <table><thead><tr><th>${L('Perkara', 'Description')}</th><th class="r">${L('Jumlah (RM)', 'Amount (RM)')}</th></tr></thead><tbody>
       <tr><td>${L('Langganan ProAttendance', 'ProAttendance subscription')} — ${esc(planName(p.plan))}${p.newExpiry ? `<div class="muted">${L('Aktif sehingga', 'Active until')} ${d(p.newExpiry)}</div>` : ''}${p.promo ? `<div class="muted">${L('Kod promo', 'Promo code')}: ${esc(p.promo)}${p.discount ? ` (−${Number(p.discount)}%)` : ''}</div>` : ''}</td><td class="r">${Number(p.amount || 0).toFixed(2)}</td></tr>
       <tr class="tot"><td class="r">${L('JUMLAH DIBAYAR', 'TOTAL PAID')}</td><td class="r">RM ${Number(p.amount || 0).toFixed(2)}</td></tr></tbody></table>
-    <table class="meta" style="margin-top:12px"><tr><td style="width:120px" class="muted">${L('Kaedah', 'Method')}</td><td>ToyyibPay (FPX / ${L('kad', 'card')})</td></tr>
+    <table class="meta" style="margin-top:12px"><tr><td style="width:120px" class="muted">${L('Kaedah', 'Method')}</td><td>ToyyibPay (FPX / DuitNow QR)</td></tr>
       <tr><td class="muted">${L('Rujukan', 'Reference')}</td><td>${esc(p.refNo || p.billCode || p.id)}</td></tr></table>
     <div class="paid">${L('DIBAYAR', 'PAID')}</div>
     <p class="muted" style="margin-top:28px">${L('Resit ini dijana oleh komputer dan tidak memerlukan tandatangan.', 'This is a computer-generated receipt; no signature is required.')}</p>
